@@ -39,7 +39,7 @@ Open Buzzer Staff, create an order, scan its QR with a phone, and open the link.
 
 The staff **Open ticket** button previews the ticket and leaves the dialog open. Each new QR display checks for a ticket opening for five minutes. The pickup link remains usable after that check ends.
 
-When an open Waiting ticket becomes Ready, the pink paper lifts away and the green ticket rises into view. Reduced-motion settings show the Ready ticket immediately.
+When an open ticket advances from Waiting to Ready or Ready to Collected, the outgoing paper lifts away and the next ticket rises into view. Reduced-motion settings show the next ticket immediately.
 
 The cashier’s browser keeps the order. Vercel’s temporary cache shares its status and items with the phone, so this demo needs no database. Reopen the QR from the ticket’s QR icon to publish the current order if a live link has expired.
 

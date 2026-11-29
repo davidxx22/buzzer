@@ -204,18 +204,17 @@
     flex-direction: column;
     overflow: hidden;
     pointer-events: none;
-    color: var(--paper-ink);
+    background: transparent;
   }
 
   .pickup-ticket-motion-backdrop {
     position: absolute;
     inset: 0;
     background: var(--paper-ink);
-    animation: pickup-green-reveal var(--pickup-transition-duration) ease-out both;
+    animation: pickup-paper-reveal var(--pickup-transition-duration) ease-out both;
   }
 
   .pickup-ticket-lift {
-    --paper: var(--paper-pink);
     position: relative;
     transform-origin: 0 0;
     background: var(--paper);
@@ -224,7 +223,7 @@
 
   .pickup-ticket-stub-fade {
     position: relative;
-    background: var(--paper-pink);
+    background: var(--paper);
     animation: pickup-stub-fade var(--pickup-transition-duration) linear both;
   }
 
@@ -243,7 +242,7 @@
     56%, 100% { transform: translate(-32%, -125%) rotate(-12deg); }
   }
 
-  @keyframes pickup-green-reveal {
+  @keyframes pickup-paper-reveal {
     0%, 4% { clip-path: inset(0); }
     12%, 57% { clip-path: inset(0 0 var(--pickup-stub-height) 0); }
     84%, 100% { clip-path: inset(0 0 100% 0); }

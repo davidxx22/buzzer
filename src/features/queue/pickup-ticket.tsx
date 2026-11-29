@@ -79,6 +79,39 @@ function TicketReceipt({ items }: { items: OrderItem[] }) {
 
 const waitingTitle = "Keep this ticket open";
 const waitingInstruction = "We'll buzz your phone when your order is ready.";
+const readyTitle = "Your order is ready";
+const readyInstruction = "Show this ticket at the pickup counter.";
+
+function TicketMessage({ collected = false }: { collected?: boolean }) {
+  return (
+    <div className="pickup-ticket-message @container mt-7 flex flex-col items-center justify-center text-center sm:mt-9">
+      <h1 className="font-display text-[length:min(6.5rem,25cqi)] leading-[0.9] font-bold">
+        <span className="block">{collected ? "Order" : "Your order"}</span>{" "}
+        <span className="block">{collected ? "collected" : "is ready."}</span>
+      </h1>
+      <p className="mt-4 translate-y-1 text-base leading-snug font-semibold sm:text-lg">
+        {collected ? "Thank you! Enjoy the food" : "Please pick it up at the counter"}
+      </p>
+    </div>
+  );
+}
+
+function PickupAcknowledgment({ acknowledged, onAcknowledge }: { acknowledged: boolean; onAcknowledge?: () => void }) {
+  return (
+    <div className="px-6 pb-5 sm:px-8 sm:pb-6">
+      <Button
+        type="button"
+        size="large"
+        aria-disabled={acknowledged}
+        className="w-full bg-[var(--paper-light-ink)] text-paper-ink hover:bg-paper-cream aria-disabled:cursor-default aria-disabled:hover:bg-[var(--paper-light-ink)]"
+        onClick={onAcknowledge}
+      >
+        {acknowledged ? "On my way" : "I’m coming"}
+      </Button>
+      <span role="status" className="sr-only">{acknowledged ? "Pickup acknowledged." : ""}</span>
+    </div>
+  );
+}
 
 function TicketNumber({ number }: { number: string }) {
   return (
@@ -222,19 +255,24 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   scanId?: string;
 }) {
   const [acknowledged, setAcknowledged] = useState(false);
-  const [outgoingItems, setOutgoingItems] = useState<OrderItem[] | null>(null);
+  const [outgoingTicket, setOutgoingTicket] = useState<{ status: "waiting" | "ready"; items: OrderItem[]; acknowledged: boolean } | null>(null);
   const liveStatus = connection === "live" ? order.status : null;
-  const previousTicket = useRef({ status: liveStatus, items: order.items });
+  const previousTicket = useRef({ status: liveStatus, items: order.items, acknowledged });
 
   useLayoutEffect(() => {
     const previous = previousTicket.current;
-    previousTicket.current = { status: liveStatus, items: order.items };
-    if (liveStatus !== "ready") {
-      setOutgoingItems(null);
-    } else if (previous.status === "waiting" && !document.hidden && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-      setOutgoingItems(previous.items);
+    previousTicket.current = { status: liveStatus, items: order.items, acknowledged };
+    if (liveStatus === previous.status) return;
+
+    const from = previous.status;
+    const advances = (from === "waiting" && liveStatus === "ready") || (from === "ready" && liveStatus === "collected");
+    if (advances && !document.hidden && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      // If the order advances during a tear-off, show the newest ticket immediately.
+      setOutgoingTicket((active) => active ? null : { ...previous, status: from });
+    } else {
+      setOutgoingTicket(null);
     }
-  }, [liveStatus, order.items]);
+  }, [liveStatus, order.items, acknowledged]);
 
   useEffect(() => {
     if (!scanId || connection !== "live") return;
@@ -274,7 +312,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   const tone = connection === "live" ? order.status : "waiting";
   const ready = tone === "ready";
   const collected = tone === "collected";
-  const transitioning = ready && outgoingItems !== null;
+  const outgoingReady = outgoingTicket?.status === "ready";
 
   let instructionTitle = waitingTitle;
   let instruction = waitingInstruction;
@@ -285,8 +323,8 @@ function TicketDetails({ order, connection, liveId, scanId }: {
     instructionTitle = "Checking your order";
     instruction = "Keep this ticket open while we check the pickup status.";
   } else if (ready) {
-    instructionTitle = "Your order is ready";
-    instruction = "Show this ticket at the pickup counter.";
+    instructionTitle = readyTitle;
+    instruction = readyInstruction;
   } else if (collected) {
     instructionTitle = "Pickup complete";
     instruction = "See you next time!";
@@ -294,19 +332,11 @@ function TicketDetails({ order, connection, liveId, scanId }: {
 
   return (
     <TicketShell tone={tone}>
-      <div className={`flex flex-1 flex-col ${transitioning ? "pickup-ticket-reveal" : ""}`}>
+      <div className={`flex flex-1 flex-col ${outgoingTicket ? "pickup-ticket-reveal" : ""}`}>
         <div className="pickup-ticket-content flex flex-1 flex-col px-6 sm:px-8">
           <TicketHeader lightLogo={ready} />
           {ready || collected ? (
-            <div className="pickup-ticket-message @container mt-7 flex flex-col items-center justify-center text-center sm:mt-9">
-              <h1 className="font-display text-[length:min(6.5rem,25cqi)] leading-[0.9] font-bold">
-                <span className="block">{ready ? "Your order" : "Order"}</span>{" "}
-                <span className="block">{ready ? "is ready." : "collected"}</span>
-              </h1>
-              <p className="mt-4 translate-y-1 text-base leading-snug font-semibold sm:text-lg">
-                {ready ? "Please pick it up at the counter" : "Thank you! Enjoy the food"}
-              </p>
-            </div>
+            <TicketMessage collected={collected} />
           ) : (
             <TicketNumber number={number} />
           )}
@@ -315,33 +345,25 @@ function TicketDetails({ order, connection, liveId, scanId }: {
           </div>
         </div>
         {ready && (
-          <div className="px-6 pb-5 sm:px-8 sm:pb-6">
-            <Button
-              type="button"
-              size="large"
-              aria-disabled={acknowledged}
-              className="w-full bg-[var(--paper-light-ink)] text-paper-ink hover:bg-paper-cream aria-disabled:cursor-default aria-disabled:hover:bg-[var(--paper-light-ink)]"
-              onClick={() => setAcknowledged(true)}
-            >
-              {acknowledged ? "On my way" : "I’m coming"}
-            </Button>
-            <span role="status" className="sr-only">{acknowledged ? "Pickup acknowledged." : ""}</span>
-          </div>
+          <PickupAcknowledgment acknowledged={acknowledged} onAcknowledge={() => setAcknowledged(true)} />
         )}
         <TicketStub number={number} title={instructionTitle} instruction={instruction} />
       </div>
-      {transitioning && (
-        <div aria-hidden="true" inert className="pickup-ticket-motion">
-          <div className="pickup-ticket-motion-backdrop" onAnimationEnd={() => setOutgoingItems(null)} />
-          <div className="pickup-ticket-content pickup-ticket-lift ticket-edge flex flex-1 flex-col px-6 sm:px-8">
-            <TicketHeader />
-            <TicketNumber number={number} />
-            <div className="flex flex-1 flex-col justify-center pt-3 pb-7">
-              <TicketReceipt items={outgoingItems} />
+      {outgoingTicket && (
+        <div aria-hidden="true" inert className="ticket-paper pickup-ticket-motion" data-tone={outgoingTicket.status}>
+          <div className="pickup-ticket-motion-backdrop" onAnimationEnd={() => setOutgoingTicket(null)} />
+          <div className="pickup-ticket-lift ticket-edge flex flex-1 flex-col">
+            <div className="pickup-ticket-content flex flex-1 flex-col px-6 sm:px-8">
+              <TicketHeader lightLogo={outgoingReady} />
+              {outgoingReady ? <TicketMessage /> : <TicketNumber number={number} />}
+              <div className="flex flex-1 flex-col justify-center pt-3 pb-7">
+                <TicketReceipt items={outgoingTicket.items} />
+              </div>
             </div>
+            {outgoingReady && <PickupAcknowledgment acknowledged={outgoingTicket.acknowledged} />}
           </div>
           <div className="pickup-ticket-stub-fade">
-            <TicketStub number={number} title={waitingTitle} instruction={waitingInstruction} />
+            <TicketStub number={number} title={outgoingReady ? readyTitle : waitingTitle} instruction={outgoingReady ? readyInstruction : waitingInstruction} />
           </div>
         </div>
       )}
