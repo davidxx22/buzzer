@@ -65,6 +65,7 @@
 - [x] Verify the Collected headline and subheadline match Ready typography at 320px and 375px. The numbered stub shows Pickup complete and See you next time!
 - [x] Verify the same tear-off motion plays once for each live transition from Waiting to Ready and Ready to Collected. Verify reduced-motion settings and direct links show the ticket immediately.
 - [x] Verify in Chrome that the customer QR ticket has no alert button, the matching Notify starts repeated chimes and vibration requests, and the staff preview stays quiet. Verify the alert pauses while hidden, resumes if still Ready, and stops at Collected. Verify the Ready and Collected screens work without the alert APIs.
+- [x] Verify on an emulated touchscreen that tapping plain text on the QR ticket prepares audio even when the browser skips click events.
 - [ ] Verify repeated chimes and vibration on a physical phone.
 
 ## Later phases

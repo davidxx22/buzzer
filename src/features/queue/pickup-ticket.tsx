@@ -78,7 +78,7 @@ function TicketReceipt({ items }: { items: OrderItem[] }) {
 }
 
 const waitingTitle = "Keep this ticket open";
-const waitingInstruction = "Your phone can buzz here when your order is ready.";
+const waitingInstruction = "Tap anywhere on the ticket once to hear your pickup chime.";
 const readyTitle = "Your order is ready";
 const readyInstruction = "Show this ticket at the pickup counter.";
 
@@ -239,7 +239,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
 }) {
   const [outgoingTicket, setOutgoingTicket] = useState<{ status: "waiting" | "ready"; items: OrderItem[] } | null>(null);
   const liveStatus = connection === "live" ? order.status : null;
-  usePickupBuzz(scanId ? liveStatus : null);
+  usePickupBuzz(liveStatus, Boolean(scanId));
   const previousTicket = useRef({ status: liveStatus, items: order.items });
 
   useLayoutEffect(() => {

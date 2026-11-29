@@ -30,7 +30,7 @@ function playChime(audio: AudioContext) {
   return silence;
 }
 
-export function usePickupBuzz(status: TicketStatus | null) {
+export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean) {
   const audio = useRef<AudioContext | null>(null);
 
   useEffect(() => () => {
@@ -40,7 +40,7 @@ export function usePickupBuzz(status: TicketStatus | null) {
   }, []);
 
   useEffect(() => {
-    if (status !== "waiting" && status !== "ready") return;
+    if (!isQrTicket || status === "collected") return;
     let interval: number | undefined;
     let silence: (() => void) | undefined;
     let vibrated = false;
@@ -56,7 +56,7 @@ export function usePickupBuzz(status: TicketStatus | null) {
     }
 
     function handleInteraction(event: Event) {
-      // An ordinary tap can unlock playback without a separate alert control.
+      // Resume directly from the touch gesture. Safari may skip a click on plain ticket text.
       if (event.isTrusted && !document.hidden) resumeAudio();
     }
 
@@ -95,16 +95,18 @@ export function usePickupBuzz(status: TicketStatus | null) {
     }
 
     start(true);
+    document.addEventListener("touchend", handleInteraction, { capture: true, passive: true });
     document.addEventListener("click", handleInteraction);
     document.addEventListener("keydown", handleInteraction);
     document.addEventListener("visibilitychange", handleVisibility);
     window.addEventListener("pagehide", stop);
     return () => {
       stop();
+      document.removeEventListener("touchend", handleInteraction, true);
       document.removeEventListener("click", handleInteraction);
       document.removeEventListener("keydown", handleInteraction);
       document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("pagehide", stop);
     };
-  }, [status]);
+  }, [isQrTicket, status]);
 }
