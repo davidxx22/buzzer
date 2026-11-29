@@ -179,7 +179,7 @@
     min-height: min(43rem, calc(100svh - 6rem));
   }
 
-  .pickup-ticket-ready-message {
+  .pickup-ticket-message {
     min-block-size: calc(1.38 * var(--pickup-number-size) + 1.75rem);
   }
 

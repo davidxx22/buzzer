@@ -62,6 +62,7 @@
 - [x] Verify the taller pickup number has an 8px downward offset beneath the semibold, condensed Your number label. The item list sits slightly lower and the tear-off stub shows just the digits.
 - [x] Verify Caramel Machiatto fits on one line at 320px.
 - [x] Verify the Ready headline fits on two centered lines and the I’m coming button sits above the perforated tear-off stub at 320px and 375px. The stub shows the ticket number and pickup instructions.
+- [x] Verify the Collected headline and subheadline match Ready typography at 320px and 375px. The numbered stub shows Pickup complete and See you next time!
 
 ## Later phases
 

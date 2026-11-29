@@ -234,6 +234,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   const number = String(order.number).padStart(2, "0");
   const tone = connection === "live" ? order.status : "waiting";
   const ready = tone === "ready";
+  const collected = tone === "collected";
 
   let instructionTitle = "Keep this ticket open";
   let instruction = "We'll buzz your phone when your order is ready.";
@@ -246,22 +247,24 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   } else if (ready) {
     instructionTitle = "Your order is ready";
     instruction = "Show this ticket at the pickup counter.";
-  } else if (tone === "collected") {
-    instructionTitle = "Order collected";
-    instruction = "Thank you! Enjoy your order.";
+  } else if (collected) {
+    instructionTitle = "Pickup complete";
+    instruction = "See you next time!";
   }
 
   return (
     <TicketShell tone={tone}>
       <div className="pickup-ticket-content flex flex-1 flex-col px-6 sm:px-8">
         <TicketHeader lightLogo={ready} />
-        {ready ? (
-          <div className="pickup-ticket-ready-message @container mt-7 flex flex-col items-center justify-center text-center sm:mt-9">
+        {ready || collected ? (
+          <div className="pickup-ticket-message @container mt-7 flex flex-col items-center justify-center text-center sm:mt-9">
             <h1 className="font-display text-[length:min(6.5rem,25cqi)] leading-[0.9] font-bold">
-              <span className="block">Your order</span>{" "}
-              <span className="block">is ready.</span>
+              <span className="block">{ready ? "Your order" : "Order"}</span>{" "}
+              <span className="block">{ready ? "is ready." : "collected"}</span>
             </h1>
-            <p className="mt-4 translate-y-1 text-base leading-snug font-semibold sm:text-lg">Please pick it up at the counter</p>
+            <p className="mt-4 translate-y-1 text-base leading-snug font-semibold sm:text-lg">
+              {ready ? "Please pick it up at the counter" : "Thank you! Enjoy the food"}
+            </p>
           </div>
         ) : (
           <h1 aria-label={`Your number ${number}`} className="mx-auto mt-7 grid w-fit max-w-full justify-items-center text-center sm:mt-9">
