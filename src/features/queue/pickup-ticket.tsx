@@ -270,8 +270,8 @@ function TicketDetails({ order, connection, liveId, scanId }: {
         <TicketHeader status={headerStatus} tone={connection === "connecting" ? undefined : order.status} lightLogo={ready} />
         <div className="mt-7 text-center sm:mt-9">
           {ready ? (
-            <div className="pickup-ticket-ready-message flex flex-col items-center justify-center">
-              <h1 className="font-display text-[clamp(4rem,17vw,6rem)] leading-[0.9] font-bold">
+            <div className="pickup-ticket-ready-message @container flex flex-col items-center justify-center">
+              <h1 className="font-display text-[length:min(6.5rem,25cqi)] leading-[0.9] font-bold">
                 <span className="block">Your order</span>{" "}
                 <span className="block">is ready.</span>
               </h1>
