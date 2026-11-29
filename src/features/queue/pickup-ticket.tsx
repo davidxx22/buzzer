@@ -3,7 +3,6 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CoffeeShopLogo } from "@/components/brand-marks";
-import { Button } from "@/components/ui/button";
 import { isOrderId, isPickupOrder, ticketStatuses, type OrderItem, type PickupOrder, type TicketStatus } from "./model";
 import { QueueError } from "./queue-feedback";
 import { readTicketSnapshot } from "./ticket-link";
@@ -92,23 +91,6 @@ function TicketMessage({ collected = false }: { collected?: boolean }) {
       <p className="mt-4 translate-y-1 text-base leading-snug font-semibold sm:text-lg">
         {collected ? "Thank you! Enjoy the food" : "Please pick it up at the counter"}
       </p>
-    </div>
-  );
-}
-
-function PickupAcknowledgment({ acknowledged, onAcknowledge }: { acknowledged: boolean; onAcknowledge?: () => void }) {
-  return (
-    <div className="px-6 pb-5 sm:px-8 sm:pb-6">
-      <Button
-        type="button"
-        size="large"
-        aria-disabled={acknowledged}
-        className="w-full bg-[var(--paper-light-ink)] text-paper-ink hover:bg-paper-cream aria-disabled:cursor-default aria-disabled:hover:bg-[var(--paper-light-ink)]"
-        onClick={onAcknowledge}
-      >
-        {acknowledged ? "On my way" : "I’m coming"}
-      </Button>
-      <span role="status" className="sr-only">{acknowledged ? "Pickup acknowledged." : ""}</span>
     </div>
   );
 }
@@ -254,14 +236,13 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   liveId?: string;
   scanId?: string;
 }) {
-  const [acknowledged, setAcknowledged] = useState(false);
-  const [outgoingTicket, setOutgoingTicket] = useState<{ status: "waiting" | "ready"; items: OrderItem[]; acknowledged: boolean } | null>(null);
+  const [outgoingTicket, setOutgoingTicket] = useState<{ status: "waiting" | "ready"; items: OrderItem[] } | null>(null);
   const liveStatus = connection === "live" ? order.status : null;
-  const previousTicket = useRef({ status: liveStatus, items: order.items, acknowledged });
+  const previousTicket = useRef({ status: liveStatus, items: order.items });
 
   useLayoutEffect(() => {
     const previous = previousTicket.current;
-    previousTicket.current = { status: liveStatus, items: order.items, acknowledged };
+    previousTicket.current = { status: liveStatus, items: order.items };
     if (liveStatus === previous.status) return;
 
     const from = previous.status;
@@ -272,7 +253,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
     } else {
       setOutgoingTicket(null);
     }
-  }, [liveStatus, order.items, acknowledged]);
+  }, [liveStatus, order.items]);
 
   useEffect(() => {
     if (!scanId || connection !== "live") return;
@@ -344,9 +325,6 @@ function TicketDetails({ order, connection, liveId, scanId }: {
             <TicketReceipt items={order.items} />
           </div>
         </div>
-        {ready && (
-          <PickupAcknowledgment acknowledged={acknowledged} onAcknowledge={() => setAcknowledged(true)} />
-        )}
         <TicketStub number={number} title={instructionTitle} instruction={instruction} />
       </div>
       {outgoingTicket && (
@@ -360,7 +338,6 @@ function TicketDetails({ order, connection, liveId, scanId }: {
                 <TicketReceipt items={outgoingTicket.items} />
               </div>
             </div>
-            {outgoingReady && <PickupAcknowledgment acknowledged={outgoingTicket.acknowledged} />}
           </div>
           <div className="pickup-ticket-stub-fade">
             <TicketStub number={number} title={outgoingReady ? readyTitle : waitingTitle} instruction={outgoingReady ? readyInstruction : waitingInstruction} />
