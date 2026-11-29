@@ -23,7 +23,7 @@ function TicketHeader({ status }: { status?: string }) {
   return (
     <header className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2">
-        <div className="shrink-0 rounded-lg bg-[var(--paper-white)]"><CoffeeShopLogo compact /></div>
+        <div className="shrink-0"><CoffeeShopLogo compact /></div>
         <p className="text-sm font-semibold">Cafe</p>
       </div>
       {status && (
@@ -66,8 +66,8 @@ function TicketReceipt({ items }: { items: OrderItem[] }) {
       <tbody>
         {items.map((item, index) => (
           <tr key={index}>
-            <th scope="row" className="py-2.5 pe-2 text-start align-top font-medium [overflow-wrap:anywhere]">{item.name}</th>
-            <td className="py-2.5 text-center align-top [overflow-wrap:anywhere]">
+            <th scope="row" className="py-1 pe-2 text-start align-top font-medium [overflow-wrap:anywhere]">{item.name}</th>
+            <td className="py-1 text-center align-top [overflow-wrap:anywhere]">
               {item.size && (
                 <>
                   <abbr aria-hidden="true" title={item.size} className="no-underline">{sizeAbbreviation(item.size)}</abbr>
@@ -75,7 +75,7 @@ function TicketReceipt({ items }: { items: OrderItem[] }) {
                 </>
               )}
             </td>
-            <td className="py-2.5 text-end align-top tabular-nums">{item.quantity}</td>
+            <td className="py-1 text-end align-top tabular-nums">{item.quantity}</td>
           </tr>
         ))}
       </tbody>
@@ -261,14 +261,14 @@ function TicketDetails({ order, connection, liveId, scanId }: {
     <TicketShell tone={connection === "live" ? order.status : "waiting"}>
       <div className="pickup-ticket-content flex-1 px-6 pb-8 sm:px-8">
         <TicketHeader status={headerStatus} />
-        <h1 className="mx-auto my-6 grid w-fit max-w-full justify-items-center gap-1 text-center sm:my-8">
+        <h1 className="mx-auto mt-6 mb-10 grid w-fit max-w-full justify-items-center gap-1 text-center sm:mt-8">
           <span className="text-lg font-bold">No.</span>
-          <span className="font-display text-[clamp(7rem,32vw,11rem)] leading-[0.86] font-bold tabular-nums [overflow-wrap:anywhere]">{number}</span>
+          <span className="font-display text-[clamp(7.5rem,42vw,11rem)] leading-[0.86] font-bold tabular-nums [overflow-wrap:anywhere]">{number}</span>
         </h1>
         <TicketReceipt items={order.items} />
       </div>
       <footer className="ticket-seam pickup-ticket-stub grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-4 px-6 pt-5 sm:px-8 sm:pt-6">
-        <span aria-hidden="true" className="justify-self-center font-display text-[clamp(2.5rem,11vw,3.75rem)] leading-none font-semibold tabular-nums [writing-mode:vertical-rl] rotate-180">
+        <span aria-hidden="true" className="justify-self-center font-display text-[clamp(2.5rem,13vw,3.75rem)] leading-none font-bold tabular-nums [writing-mode:vertical-rl] rotate-180">
           {number}
         </span>
         <div className="border-s border-current/20 ps-4" role={showAlert ? "alert" : undefined}>
