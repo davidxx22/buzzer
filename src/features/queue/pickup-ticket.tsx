@@ -243,6 +243,9 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   } else if (connection === "connecting") {
     instructionTitle = "Checking your order";
     instruction = "Keep this ticket open while we check the pickup status.";
+  } else if (ready) {
+    instructionTitle = "Your order is ready";
+    instruction = "Show this ticket at the pickup counter.";
   } else if (tone === "collected") {
     instructionTitle = "Order collected";
     instruction = "Thank you! Enjoy your order.";
@@ -252,9 +255,6 @@ function TicketDetails({ order, connection, liveId, scanId }: {
     <TicketShell tone={tone}>
       <div className="pickup-ticket-content flex flex-1 flex-col px-6 sm:px-8">
         <TicketHeader lightLogo={ready} />
-        <span role="status" aria-atomic="true" className="sr-only">
-          {ready ? "Your order is ready. Please pick it up at the counter." : ""}
-        </span>
         {ready ? (
           <div className="pickup-ticket-ready-message @container mt-7 flex flex-col items-center justify-center text-center sm:mt-9">
             <h1 className="font-display text-[length:min(6.5rem,25cqi)] leading-[0.9] font-bold">
@@ -273,8 +273,8 @@ function TicketDetails({ order, connection, liveId, scanId }: {
           <TicketReceipt items={order.items} />
         </div>
       </div>
-      {ready ? (
-        <footer className="pickup-ticket-stub flex items-end px-6 pt-5 sm:px-8 sm:pt-6">
+      {ready && (
+        <div className="px-6 pb-5 sm:px-8 sm:pb-6">
           <Button
             type="button"
             size="large"
@@ -285,18 +285,17 @@ function TicketDetails({ order, connection, liveId, scanId }: {
             {acknowledged ? "On my way" : "I’m coming"}
           </Button>
           <span role="status" className="sr-only">{acknowledged ? "Pickup acknowledged." : ""}</span>
-        </footer>
-      ) : (
-        <footer className="ticket-seam pickup-ticket-stub grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-4 px-6 pt-5 sm:px-8 sm:pt-6">
-          <span aria-hidden="true" className="rotate-180 justify-self-center font-display text-[clamp(2.5rem,13vw,3.75rem)] leading-none font-bold tabular-nums [writing-mode:vertical-rl]">
-            {number}
-          </span>
-          <div role="status" aria-atomic="true" className="border-s border-current/20 ps-4">
-            <p className="text-base leading-snug font-semibold">{instructionTitle}</p>
-            <p className="mt-1 text-sm leading-relaxed">{instruction}</p>
-          </div>
-        </footer>
+        </div>
       )}
+      <footer className="ticket-seam pickup-ticket-stub grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-4 px-6 pt-5 sm:px-8 sm:pt-6">
+        <span aria-hidden="true" className="rotate-180 justify-self-center font-display text-[clamp(2.5rem,13vw,3.75rem)] leading-none font-bold tabular-nums [writing-mode:vertical-rl]">
+          {number}
+        </span>
+        <div role="status" aria-atomic="true" className="border-s border-current/20 ps-4">
+          <p className="text-base leading-snug font-semibold">{instructionTitle}</p>
+          <p className="mt-1 text-sm leading-relaxed">{instruction}</p>
+        </div>
+      </footer>
     </TicketShell>
   );
 }

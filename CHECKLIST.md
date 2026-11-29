@@ -61,7 +61,7 @@
 - [x] Verify the logo blends into the pickup ticket, the main and stub numbers are larger, and the item rows sit lower with less space between them.
 - [x] Verify the taller pickup number has an 8px downward offset beneath the semibold, condensed Your number label. The item list sits slightly lower and the tear-off stub shows just the digits.
 - [x] Verify Caramel Machiatto fits on one line at 320px.
-- [x] Verify Waiting, Ready, and Collected share scalloped paper and keep the order details aligned at 320px and 375px. The Ready headline fits on two centered lines and the header shows the cafe brand.
+- [x] Verify the Ready headline fits on two centered lines and the I’m coming button sits above the perforated tear-off stub at 320px and 375px. The stub shows the ticket number and pickup instructions.
 
 ## Later phases
 
