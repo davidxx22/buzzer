@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CoffeeShopLogo } from "@/components/brand-marks";
+import { Button } from "@/components/ui/button";
 import { isOrderId, isPickupOrder, ticketStatuses, type OrderItem, type PickupOrder, type TicketStatus } from "./model";
 import { QueueError } from "./queue-feedback";
 import { readTicketSnapshot } from "./ticket-link";
@@ -78,7 +79,7 @@ function TicketReceipt({ items }: { items: OrderItem[] }) {
 }
 
 const waitingTitle = "Keep this ticket open";
-const waitingInstruction = "Tap the ticket once to hear the pickup buzzer.";
+const waitingInstruction = "Enable the alert to hear the buzzer when your order is ready.";
 const readyTitle = "Your order is ready";
 const readyInstruction = "Show this ticket at the pickup counter.";
 
@@ -239,7 +240,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
 }) {
   const [outgoingTicket, setOutgoingTicket] = useState<{ status: "waiting" | "ready"; items: OrderItem[] } | null>(null);
   const liveStatus = connection === "live" ? order.status : null;
-  usePickupBuzz(liveStatus, Boolean(scanId));
+  const { permission, enableAlert } = usePickupBuzz(liveStatus, Boolean(scanId));
   const previousTicket = useRef({ status: liveStatus, items: order.items });
 
   useLayoutEffect(() => {
@@ -296,7 +297,24 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   const ready = tone === "ready";
   const collected = tone === "collected";
   const outgoingReady = outgoingTicket?.status === "ready";
-  const waitingMessage = scanId ? waitingInstruction : "This ticket will update when your order is ready.";
+  let waitingMessage = scanId ? waitingInstruction : "This ticket will update when your order is ready.";
+  if (permission === "enabled") waitingMessage = "We’ll buzz when your order is ready.";
+  if (permission === "unavailable") waitingMessage = "Your browser couldn’t enable the alert. This ticket will still update.";
+
+  const alertButton = (
+    <div className="px-6 pb-5 sm:px-8 sm:pb-6">
+      <Button
+        type="button"
+        size="large"
+        aria-disabled={permission === "enabling" || permission === "enabled"}
+        className="w-full bg-[var(--paper-light-ink)] text-paper-ink hover:bg-paper-cream aria-disabled:cursor-default aria-disabled:hover:bg-[var(--paper-light-ink)]"
+        onClick={() => void enableAlert()}
+      >
+        {permission === "enabled" ? "Alert enabled" : permission === "enabling" ? "Enabling alert…" : "Enable alert"}
+      </Button>
+    </div>
+  );
+
   let instructionTitle = waitingTitle;
   let instruction = waitingMessage;
   if (connection === "snapshot" || connection === "unavailable") {
@@ -327,6 +345,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
             <TicketReceipt items={order.items} />
           </div>
         </div>
+        {scanId && liveStatus === "waiting" && alertButton}
         <TicketStub number={number} title={instructionTitle} instruction={instruction} />
       </div>
       {outgoingTicket && (
@@ -340,6 +359,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
                 <TicketReceipt items={outgoingTicket.items} />
               </div>
             </div>
+            {scanId && !outgoingReady && alertButton}
           </div>
           <div className="pickup-ticket-stub-fade">
             <TicketStub number={number} title={outgoingReady ? readyTitle : waitingTitle} instruction={outgoingReady ? readyInstruction : waitingMessage} />

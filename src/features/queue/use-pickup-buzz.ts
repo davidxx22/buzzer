@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { TicketStatus } from "./model";
 
 const vibrationDurationMs = 4000;
@@ -43,9 +43,33 @@ function playPagerBuzz(audio: AudioContext) {
 
 export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean) {
   const audio = useRef<AudioContext | null>(null);
+  const [permission, setPermission] = useState<"idle" | "enabling" | "enabled" | "unavailable">("idle");
+
+  async function enableAlert() {
+    if (!isQrTicket || status !== "waiting" || permission === "enabling" || permission === "enabled") return;
+    setPermission("enabling");
+    const canVibrate = typeof navigator.vibrate === "function";
+
+    try {
+      if (typeof window.AudioContext === "function") {
+        // Resume inside the button's click so the browser can authorize later playback.
+        const context = audio.current ??= new AudioContext();
+        if (context.state !== "running") {
+          const resumed = context.resume();
+          if (canVibrate) void resumed.catch(() => {});
+          else await resumed;
+        }
+        setPermission("enabled");
+        return;
+      }
+    } catch {
+      // Vibration can still work when the browser cannot prepare audio.
+    }
+    setPermission(canVibrate ? "enabled" : "unavailable");
+  }
 
   useEffect(() => {
-    if (!isQrTicket || status === "collected") return;
+    if (!isQrTicket || permission !== "enabled" || status !== "ready") return;
     let alerting = false;
     let returnTimer: number | undefined;
     let vibrationTimer: number | undefined;
@@ -58,9 +82,9 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean) 
     }
 
     function resumeAudio() {
-      if (typeof window.AudioContext !== "function") return;
+      const context = audio.current;
+      if (!context) return;
       try {
-        const context = audio.current ??= new AudioContext();
         if (context.state === "running") startSound();
         else void context.resume().then(startSound).catch(() => {});
       } catch {
@@ -85,7 +109,7 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean) 
     }
 
     function start() {
-      if (status !== "ready" || document.hidden || alerting) return;
+      if (document.hidden || alerting) return;
       alerting = true;
       resumeAudio();
       startVibration();
@@ -106,7 +130,7 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean) 
     function handleVisibility() {
       if (document.hidden) stop();
       // Check for a collection that might have happened while the ticket was hidden.
-      else if (status === "ready") returnTimer = window.setTimeout(start, returnToTicketDelayMs);
+      else returnTimer = window.setTimeout(start, returnToTicketDelayMs);
     }
 
     start();
@@ -123,11 +147,13 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean) 
       document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("pagehide", stop);
     };
-  }, [isQrTicket, status]);
+  }, [isQrTicket, permission, status]);
 
   useEffect(() => () => {
     const context = audio.current;
     audio.current = null;
     if (context) void context.close().catch(() => {});
   }, []);
+
+  return { permission, enableAlert };
 }
