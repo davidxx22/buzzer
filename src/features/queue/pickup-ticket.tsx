@@ -261,18 +261,16 @@ function TicketDetails({ order, connection, liveId, scanId }: {
     <TicketShell tone={connection === "live" ? order.status : "waiting"}>
       <div className="pickup-ticket-content flex flex-1 flex-col px-6 sm:px-8">
         <TicketHeader status={headerStatus} />
-        <div className="flex flex-1 flex-col justify-center gap-6 py-6">
-          <h1 className="mx-auto grid w-fit max-w-full justify-items-center text-center">
-            <span className="text-base leading-none font-bold">No.</span>
-            <span className="scale-y-150 font-display text-[clamp(7.5rem,42vw,11rem)] leading-[1.12] font-bold tabular-nums [overflow-wrap:anywhere]">{number}</span>
-          </h1>
+        <h1 aria-label={`Ticket number ${number}`} className="mx-auto mt-14 grid w-fit max-w-full justify-items-center text-center sm:mt-16">
+          <span className="scale-y-[1.6] font-display text-[clamp(7.5rem,42vw,11rem)] leading-[1.38] font-bold tabular-nums [overflow-wrap:anywhere]">{number}</span>
+        </h1>
+        <div className="flex flex-1 flex-col justify-center pt-3 pb-7">
           <TicketReceipt items={order.items} />
         </div>
       </div>
       <footer className="ticket-seam pickup-ticket-stub grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-4 px-6 pt-5 sm:px-8 sm:pt-6">
-        <span aria-hidden="true" className="flex rotate-180 items-baseline gap-1 justify-self-center font-display leading-none font-bold tabular-nums [writing-mode:vertical-rl]">
-          <span className="text-xs leading-none">No.</span>
-          <span className="text-[clamp(2.5rem,13vw,3.75rem)] leading-none">{number}</span>
+        <span aria-hidden="true" className="rotate-180 justify-self-center font-display text-[clamp(2.5rem,13vw,3.75rem)] leading-none font-bold tabular-nums [writing-mode:vertical-rl]">
+          {number}
         </span>
         <div className="border-s border-current/20 ps-4" role={showAlert ? "alert" : undefined}>
           <p className="text-base leading-snug font-semibold">{instructionTitle}</p>

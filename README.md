@@ -57,7 +57,7 @@ npm run demo:shared
 Use a private Wi-Fi network and fictional orders. Connect both devices to that network. Open the printed Wi-Fi address on the cashier device so the QR contains an address the phone can reach.
 
 1. In **Staff**, select **New order**. Create **#01** with one **Matcha coffee**, then **#02** with one **Iced latte**. Use **Add item** when an order includes more than one item.
-2. Select the QR icon for **#01**, scan it with the phone camera, and open the link. Check that the staff dialog shows the confirmation in place of the QR and then closes. The phone should show **No. 01**, **Waiting**, and **Matcha coffee** with **1** on the right. Keep the ticket open for the pickup alert.
+2. Select the QR icon for **#01**, scan it with the phone camera, and open the link. Check that the staff dialog shows the confirmation in place of the QR and then closes. The phone should show ticket **01**, **Waiting**, and **Matcha coffee** with **1** on the right. Keep the ticket open for the pickup alert.
 3. Select **Notify** for **#02** first. The matcha ticket stays **Waiting**.
 4. Select **Notify** for **#01**. The phone shows **Ready for pickup** and a **Simulated pickup alert**. Select **Collected** and confirm it moves to **Collected orders**.
 
