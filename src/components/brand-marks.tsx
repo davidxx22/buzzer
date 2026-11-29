@@ -8,7 +8,7 @@ export function BrandMarks() {
   );
 }
 
-export function CoffeeShopLogo({ compact = false }: { compact?: boolean }) {
+export function CoffeeShopLogo({ compact = false, light = false }: { compact?: boolean; light?: boolean }) {
   return (
     <div className={`relative overflow-hidden ${compact ? "h-9 w-11" : "h-11 w-13"}`}>
       <Image
@@ -17,7 +17,7 @@ export function CoffeeShopLogo({ compact = false }: { compact?: boolean }) {
         width={736}
         height={1104}
         unoptimized
-        className={`absolute top-1/2 left-1/2 h-auto max-w-none -translate-x-1/2 -translate-y-1/2 brightness-105 mix-blend-multiply ${compact ? "w-20" : "w-24"}`}
+        className={`absolute top-1/2 left-1/2 h-auto max-w-none -translate-x-1/2 -translate-y-1/2 ${compact ? "w-20" : "w-24"} ${light ? "mix-blend-screen brightness-110 contrast-200 grayscale invert" : "mix-blend-multiply brightness-105"}`}
       />
     </div>
   );
