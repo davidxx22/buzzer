@@ -263,7 +263,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
         <TicketHeader status={headerStatus} />
         <h1 aria-label={`Your number ${number}`} className="mx-auto mt-7 grid w-fit max-w-full justify-items-center text-center sm:mt-9">
           <span className="translate-y-5 font-display text-[1.75rem] leading-none font-semibold">Your number</span>
-          <span className="translate-y-1 scale-y-[1.6] font-display text-[clamp(7.5rem,42vw,11rem)] leading-[1.38] font-bold tabular-nums [overflow-wrap:anywhere]">{number}</span>
+          <span className="translate-y-2 scale-y-[1.6] font-display text-[clamp(7.5rem,42vw,11rem)] leading-[1.38] font-bold tabular-nums [overflow-wrap:anywhere]">{number}</span>
         </h1>
         <div className="flex flex-1 flex-col justify-center pt-3 pb-7">
           <TicketReceipt items={order.items} />
