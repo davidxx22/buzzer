@@ -6,7 +6,7 @@ export const orderLimits = { items: 8, name: 60, quantity: 99, notes: 240 };
 export const menuLineLimits = { sizeName: 20, unitPriceMinor: 9999999 };
 
 /** @typedef {{productId: string, sizeId: string, unitPriceMinor: number}} MenuPrice */
-/** @typedef {{name: string, quantity: number, size?: string, menuPrice?: MenuPrice}} OrderItem */
+/** @typedef {{name: string, quantity: number, size?: string, unitPriceMinor?: number, menuPrice?: MenuPrice}} OrderItem */
 
 /** @param {unknown} value @param {number} maxLength @returns {value is string} */
 export function isItemLabel(value, maxLength) {
@@ -26,9 +26,20 @@ export function isOrderItems(value) {
     value.every((item) => item && isItemLabel(item.name, orderLimits.name) &&
       Number.isSafeInteger(item.quantity) && item.quantity >= 1 && item.quantity <= orderLimits.quantity &&
       (item.size === undefined || isItemLabel(item.size, menuLineLimits.sizeName)) &&
+      (item.unitPriceMinor === undefined || isUnitPriceMinor(item.unitPriceMinor)) &&
       (item.menuPrice === undefined || isItemLabel(item.size, menuLineLimits.sizeName) &&
         isOrderId(item.menuPrice?.productId) && isOrderId(item.menuPrice?.sizeId) &&
         isUnitPriceMinor(item.menuPrice?.unitPriceMinor)));
+}
+
+/** @param {OrderItem[]} items @returns {OrderItem[]} */
+export function pickupItems(items) {
+  return items.map(({ name, quantity, size, menuPrice, unitPriceMinor }) => ({
+    name,
+    quantity,
+    size,
+    unitPriceMinor: menuPrice?.unitPriceMinor ?? unitPriceMinor,
+  }));
 }
 
 /** @param {unknown} value @returns {value is {revision: number, items: OrderItem[]}} */

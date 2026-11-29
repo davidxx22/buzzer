@@ -174,6 +174,43 @@
     border-radius: 1rem 0 0 1rem;
   }
 
+  .pickup-ticket-paper {
+    min-height: min(43rem, calc(100svh - 6rem));
+  }
+
+  .pickup-ticket-content {
+    padding-block-start: max(1.25rem, env(safe-area-inset-top));
+  }
+
+  .pickup-ticket-stub {
+    padding-block-end: max(1.5rem, env(safe-area-inset-bottom));
+  }
+
+  .pickup-receipt tbody tr + tr {
+    border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  @media (max-width: 39.999rem) {
+    .pickup-ticket-frame {
+      --pickup-cutout: var(--paper-ink);
+      background: var(--pickup-cutout);
+      padding-block-end: 0.375rem;
+    }
+
+    .pickup-ticket-paper {
+      min-height: calc(100dvh - 0.375rem);
+    }
+
+    .pickup-ticket-paper::after {
+      inset-inline: 0;
+    }
+
+    .pickup-ticket-stub::before,
+    .pickup-ticket-stub::after {
+      background: var(--pickup-cutout);
+    }
+  }
+
   .landing-stub {
     border-top: 1px dashed color-mix(in srgb, var(--paper-ink) 48%, transparent);
   }

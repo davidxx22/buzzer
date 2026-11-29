@@ -27,10 +27,10 @@
 - [x] Verify the staff queue’s waiting number stubs use #A4161A with readable light text, while customer waiting tickets stay pink.
 - [x] Verify collected pickup tickets and staff number stubs both use #A8A29E with dark text.
 - [x] Verify staff ticket stubs show “No.” above the padded order number in every order state.
-- [x] Verify the homepage, staff page, and pickup ticket page use the #F5F5F4 backdrop.
+- [x] Verify the homepage and staff page use the #F5F5F4 backdrop.
 - [x] Verify the staff queue cards and dialog use #FAFAF9. Verify primary buttons use #008000 with #FAFAF9 text.
 - [x] Verify the homepage, staff queue, and pickup ticket render without a navbar, and the homepage’s Open staff view link still opens the queue.
-- [x] Verify the supplied coffee shop mark is the only logo above the homepage, staff queue, and pickup ticket and renders about 48px wide.
+- [x] Verify the supplied coffee shop mark is the only logo above the homepage and staff queue and renders about 48px wide.
 - [x] Verify the staff queue is centered directly on the light gray page, with a 1040px desktop width cap and responsive side gutters. The standalone logo, metric grid, divider, and ticket rows align to the same column.
 - [x] Verify waiting, ready, and collected staff tickets use the larger number and taller row styling, with perforations and active timers intact.
 - [x] Verify the shared demo serves the SVG favicon with its correct media type.
@@ -56,6 +56,7 @@
 - [x] Verify uploaded photos and the no-photo placeholder in the order picker, visible size prices, keyboard size selection, and switching products. Check the dialogs on desktop and at 375px.
 - [x] Verify that an eight-item order shows one editor at a time, pins the total and actions, and supports editing and removing compact rows on desktop and in portrait and landscape mobile layouts.
 - [x] Decode the menu order QR and verify the confirmation, Notify alert, and Collected in a separate browser session on the local demo.
+- [x] Verify the mobile pickup receipt fills the viewport, places the logo within the ticket, and shows prices, totals, and the perforated status stub. Verify older links and unpriced items still display.
 
 ## Later phases
 

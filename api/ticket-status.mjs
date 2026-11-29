@@ -1,7 +1,7 @@
 // @ts-check
 import { createHash } from "node:crypto";
 import { getCache } from "@vercel/functions";
-import { isOrderId, isTicketStatus, isVersionedOrderItems, qrConfirmationTtl, ticketStatuses } from "../src/features/queue/ticket-rules.mjs";
+import { isOrderId, isTicketStatus, isVersionedOrderItems, pickupItems, qrConfirmationTtl, ticketStatuses } from "../src/features/queue/ticket-rules.mjs";
 
 const ttl = 12 * 60 * 60;
 const headers = { "Cache-Control": "no-store" };
@@ -69,7 +69,7 @@ export default {
         if (orderItems) {
           const previous = await cache.get(`${key}:items`);
           if (!isVersionedOrderItems(previous) || orderItems.revision >= previous.revision) {
-            await cache.set(`${key}:items`, { revision: orderItems.revision, items: orderItems.items }, { ttl });
+            await cache.set(`${key}:items`, { revision: orderItems.revision, items: pickupItems(orderItems.items) }, { ttl });
           }
         }
         await cache.set(`${key}:${status}`, true, { ttl });

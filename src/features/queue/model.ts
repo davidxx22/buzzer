@@ -1,6 +1,7 @@
 import { isOrderId, isOrderItems, isTicketStatus, orderLimits, ticketStatuses } from "./ticket-rules.mjs";
 
 export { isOrderId, isOrderItems, isTicketStatus, orderLimits, ticketStatuses };
+export { pickupItems } from "./ticket-rules.mjs";
 export type TicketStatus = (typeof ticketStatuses)[number];
 
 export type { OrderItem } from "./ticket-rules.mjs";
@@ -41,14 +42,14 @@ export function orderItemLabel({ name, size }: OrderItem) {
   return size ? `${name} (${size})` : name;
 }
 
-export function pickupItems(items: OrderItem[]): OrderItem[] {
-  return items.map(({ name, quantity, size }) => ({ name, quantity, size }));
+export function orderItemPrice(item: OrderItem) {
+  return item.menuPrice?.unitPriceMinor ?? item.unitPriceMinor;
 }
 
 export function priceSummary(items: OrderItem[]) {
-  const pricedItems = items.filter((item) => item.menuPrice !== undefined);
+  const pricedItems = items.filter((item) => orderItemPrice(item) !== undefined);
   return {
-    totalMinor: pricedItems.reduce((total, item) => total + (item.menuPrice?.unitPriceMinor ?? 0) * item.quantity, 0),
+    totalMinor: pricedItems.reduce((total, item) => total + (orderItemPrice(item) ?? 0) * item.quantity, 0),
     hasPrices: pricedItems.length > 0,
     complete: pricedItems.length === items.length && items.length > 0,
   };
