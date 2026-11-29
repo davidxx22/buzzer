@@ -61,8 +61,8 @@
 - [x] Verify the logo blends into the pickup ticket, the main and stub numbers are larger, and the item rows sit lower with less space between them.
 - [x] Verify the taller pickup number has an 8px downward offset beneath the semibold, condensed Your number label. The item list sits slightly lower and the tear-off stub shows just the digits.
 - [x] Verify Caramel Machiatto fits on one line at 320px.
-- [x] Verify the pickup header dot stays beside the visible status text and contrasts with the paper as a live ticket moves from Waiting to Ready to Collected.
-- [x] Verify the enlarged ready headline fits on two centered lines at 320px and 375px. Confirm the white logo, light green dot, and straight bottom edge, and check that order details stay in position from Waiting to Ready.
+- [x] Verify the pickup header dot is visually centered beside the status text and contrasts with the paper in Waiting, Ready, and Collected.
+- [x] Verify the enlarged ready headline fits on two centered lines at 320px and 375px, with the pickup instruction nudged down 4px. Confirm the white logo, light green dot, and straight bottom edge, and check that order details stay in position from Waiting to Ready.
 
 ## Later phases
 

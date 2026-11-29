@@ -35,7 +35,7 @@ function TicketHeader({ status, tone, lightLogo }: { status?: string; tone?: Tic
       </div>
       {status && (
         <p role="status" aria-atomic="true" className="flex items-center justify-end gap-1.5 text-end text-xs font-semibold">
-          {tone && <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${statusDotClasses[tone]}`} />}
+          {tone && <span aria-hidden="true" className={`size-2 shrink-0 translate-y-px rounded-full ${statusDotClasses[tone]}`} />}
           <span>{status}</span>
         </p>
       )}
@@ -275,7 +275,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
                 <span className="block">Your order</span>{" "}
                 <span className="block">is ready.</span>
               </h1>
-              <p className="mt-4 text-base leading-snug font-semibold sm:text-lg">Please pick it up at the counter</p>
+              <p className="mt-4 translate-y-1 text-base leading-snug font-semibold sm:text-lg">Please pick it up at the counter</p>
             </div>
           ) : (
             <h1 aria-label={`Your number ${number}`} className="mx-auto grid w-fit max-w-full justify-items-center">
