@@ -59,7 +59,7 @@
 - [x] Verify the mobile pickup receipt fills the viewport and shows the perforated status stub. Verify older links and unpriced items still display.
 - [x] Verify the pink waiting ticket shows a smaller cafe logo, bolder ticket number, and compact rows with size abbreviations in the middle and quantities on the right.
 - [x] Verify the logo blends into the pickup ticket, the main and stub numbers are larger, and the item rows sit lower with less space between them.
-- [x] Verify the taller pickup number sits higher with a Your number label above it. The item list sits slightly lower and the tear-off stub shows just the digits.
+- [x] Verify the taller pickup number sits higher with a bold, condensed Your number label just above it. The item list sits slightly lower and the tear-off stub shows just the digits.
 - [x] Verify Caramel Machiatto fits on one line at 320px.
 
 ## Later phases

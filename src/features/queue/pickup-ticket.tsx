@@ -261,8 +261,8 @@ function TicketDetails({ order, connection, liveId, scanId }: {
     <TicketShell tone={connection === "live" ? order.status : "waiting"}>
       <div className="pickup-ticket-content flex flex-1 flex-col px-6 sm:px-8">
         <TicketHeader status={headerStatus} />
-        <h1 aria-label={`Your number ${number}`} className="mx-auto mt-8 grid w-fit max-w-full justify-items-center gap-2 text-center sm:mt-10">
-          <span className="text-base leading-none font-semibold">Your number</span>
+        <h1 aria-label={`Your number ${number}`} className="mx-auto mt-7 grid w-fit max-w-full justify-items-center text-center sm:mt-9">
+          <span className="translate-y-6 font-display text-[1.75rem] leading-none font-bold">Your number</span>
           <span className="scale-y-[1.6] font-display text-[clamp(7.5rem,42vw,11rem)] leading-[1.38] font-bold tabular-nums [overflow-wrap:anywhere]">{number}</span>
         </h1>
         <div className="flex flex-1 flex-col justify-center pt-3 pb-7">
