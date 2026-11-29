@@ -9,6 +9,8 @@
 - [x] Document local setup, the demo walkthrough, and project conventions.
 - [x] Add itemized orders, per-order QR codes, and mobile pickup tickets.
 - [x] Add a shared Wi-Fi demo mode and simulated pickup alerts.
+- [x] Add browser-local menu management with named sizes, prices, and optional product images.
+- [x] Add saved product selection and live totals to order creation and editing.
 
 ## Verification
 
@@ -49,9 +51,13 @@
 - [x] Verify both New order buttons and Add item are text-only, and staff can add items when creating an order or editing it from Details.
 - [x] Verify the New order, Order details, and Pickup QR dialogs fit narrow phone screens, the QR stays square, and order creation, editing, and pickup status updates still work in the local demo.
 - [x] Verify edits preserve the order number and timer, reject stale saves, and show updated items on the original live pickup link in the shared demo and a local hosted-mode test.
+- [x] Verify menu creation, editing, deletion, and optional image persistence after a refresh in a 375px browser viewport.
+- [x] Verify a multi-item menu order with notes, a live total, and saved prices after editing the catalog.
+- [x] Decode the menu order QR and verify the confirmation, Notify alert, and Collected in a separate browser session on the local demo.
 
 ## Later phases
 
 - [ ] Define the backend API contract with the backend developer before integration.
+- [ ] Define the shared catalog, authoritative pricing, and future POS integration with the backend developer.
 - [ ] Connect a hosted shared database and add staff authentication.
 - [ ] Evaluate background alert delivery.

@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { networkInterfaces } from "node:os";
 import { extname, isAbsolute, join, relative, resolve } from "node:path";
-import { isOrderDetails, isOrderId, isPickupOrder, isQueueTicket, newPickupOrder, ordersEndpoint, reviseWaitingOrder, ticketStatusEndpoint, transitionTicket } from "../src/features/queue/model.ts";
+import { isOrderDetails, isOrderId, isPickupOrder, isQueueTicket, newPickupOrder, ordersEndpoint, pickupItems, reviseWaitingOrder, ticketStatusEndpoint, transitionTicket } from "../src/features/queue/model.ts";
 import { qrConfirmationTtl } from "../src/features/queue/ticket-rules.mjs";
 
 const staticDirectory = resolve("out");
@@ -82,7 +82,7 @@ async function orderApi(request, response, url) {
     if (id === null) return json(response, 200, queue);
 
     const tickets = queue.filter((ticket) => ticket.id === id && isPickupOrder(ticket))
-      .map(({ notes, ...ticket }) => ({ ...ticket, notes: "" }));
+      .map((ticket) => ({ ...ticket, items: pickupItems(ticket.items), notes: "" }));
     return json(response, 200, tickets);
   }
   if (request.method !== "POST" && request.method !== "PATCH") {
@@ -96,14 +96,10 @@ async function orderApi(request, response, url) {
   if (request.method === "POST") {
     if (!isOrderDetails(body)) return json(response, 400, { error: "Invalid order details." });
 
-    const details = {
-      items: body.items.map(({ name, quantity }) => ({ name: name.trim(), quantity })),
-      notes: body.notes.trim(),
-    };
     const order = await changeQueue((tickets) => {
       const existing = tickets.find((ticket) => ticket.id === id);
       if (existing) return { result: existing };
-      const result = newPickupOrder(tickets, id, details);
+      const result = newPickupOrder(tickets, id, body);
       return { result, nextQueue: [...tickets, result] };
     });
     return json(response, 200, order);

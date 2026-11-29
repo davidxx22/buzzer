@@ -4,6 +4,7 @@ import { ClipboardList, QrCode } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { MenuManager } from "@/features/menu/menu-manager";
 import { CollectedSortMenu, type CollectedSort } from "./collected-sort-menu";
 import { formatTicketNumber, isPickupOrder, nextStatus, type OrderDetails as OrderDetailsData, type OrderSource, type PickupOrder, type QueueTicket } from "./model";
 import { OrderDetails } from "./order-details";
@@ -30,6 +31,7 @@ export function StaffQueue() {
   const [announcement, setAnnouncement] = useState("");
   const [error, setError] = useState("");
   const [dialog, setDialog] = useState<QueueDialog | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [now, setNow] = useState<number | null>(null);
@@ -150,9 +152,12 @@ export function StaffQueue() {
           <h1 className="font-display text-5xl leading-none font-semibold sm:text-6xl">Order queue</h1>
           <p className="mt-2 max-w-lg leading-6 text-muted-foreground">Mark orders ready for pickup, then close each ticket when it’s collected.</p>
         </div>
-        <Button ref={newOrderButton} type="button" disabled={state.kind !== "loaded"} onClick={openNewOrder}>
-          New order
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" onClick={() => setMenuOpen(true)}>Manage menu</Button>
+          <Button ref={newOrderButton} type="button" disabled={state.kind !== "loaded"} onClick={openNewOrder}>
+            New order
+          </Button>
+        </div>
       </div>
 
       {state.kind === "loading" && <p role="status" className="mt-6 text-muted-foreground">Loading the queue…</p>}
@@ -265,6 +270,7 @@ export function StaffQueue() {
           </div>
         </>
       )}
+      {menuOpen && <MenuManager onClose={() => setMenuOpen(false)} />}
       {dialog && (
         <Dialog title={dialogTitles[dialog.kind]} busy={isSaving} onDismiss={dismissOrderDialog} dialogRef={orderDialog}>
           {(dialog.kind === "create" || dialog.kind === "edit") && (

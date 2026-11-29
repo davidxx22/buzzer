@@ -1,4 +1,4 @@
-import { isOrderId, isTicketStatus, ticketStatusEndpoint, type PickupOrder, type TicketStatus } from "./model";
+import { isOrderId, isTicketStatus, pickupItems, ticketStatusEndpoint, type PickupOrder, type TicketStatus } from "./model";
 import { isVersionedOrderItems } from "./ticket-rules.mjs";
 
 function postTicketRequest(body: Record<string, unknown>, secret?: string) {
@@ -31,7 +31,7 @@ export async function publishTicketStatus(orderId: string, secret: string, statu
   order?: PickupOrder;
 } = {}) {
   const { allowPreview, scanId, order } = options;
-  const orderItems = order ? { revision: order.revision ?? 0, items: order.items } : undefined;
+  const orderItems = order ? { revision: order.revision ?? 0, items: pickupItems(order.items) } : undefined;
   const response = await postTicketRequest({ orderId, status, scanId, orderItems }, secret);
   if (response.status === 404 && allowPreview) return null;
   if (!response.ok) throw new Error("The live ticket status couldn’t be saved.");

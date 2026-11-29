@@ -1,10 +1,10 @@
-import { isPickupOrder, isQueueTicket, type OrderSource, type PickupOrder } from "./model";
+import { isPickupOrder, isQueueTicket, pickupItems, type OrderSource, type PickupOrder } from "./model";
 
 export function getTicketUrl(order: PickupOrder, source: OrderSource, liveId?: string | null) {
   const url = new URL("/ticket/", window.location.origin);
   url.searchParams.set("order", order.id);
   if (source === "browser") {
-    const snapshot = { number: order.number, items: order.items, status: order.status };
+    const snapshot = { number: order.number, items: pickupItems(order.items), status: order.status };
     const bytes = new TextEncoder().encode(JSON.stringify(snapshot));
     const encoded = btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     url.searchParams.set("preview", encoded);

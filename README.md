@@ -18,6 +18,21 @@ npm run typecheck
 npm run build
 ```
 
+## Manage a demo menu
+
+1. Open **Staff → Manage menu → Add product**. Enter a product name and at least one named size with a price in Philippine pesos. Add a JPEG, PNG, or WebP image up to 2 MB if you have one. Products without a photo show a placeholder.
+2. Save the product. Use **Edit** to update sizes, prices, or the photo, and **Delete** to remove the product from the menu.
+3. Open **New order**. Choose a product, size, and quantity. Use **Add item** for more lines and enter notes if needed. The total updates as you make selections. Choose **Custom item** to enter an item with no saved price. If the menu is empty, enter the item name directly. An order with custom items shows a menu subtotal for its priced lines.
+4. Create the order and show its QR. **Details** shows the saved items and total. While waiting, you can change quantities or add menu items in **Edit order**. Existing items keep their saved prices unless you select a current menu product and size.
+
+Menu products and images are saved in the browser’s IndexedDB and survive a refresh on the same device, browser profile, and site address. Localhost and the hosted site each have their own menu. Clearing site storage removes it. Staff on another device or browser use their own menu, including when the order queue is running in shared Wi-Fi mode.
+
+### Backend handoff
+
+- [Menu model](src/features/menu/model.ts) and [catalog store](src/features/menu/menu-store.ts) define the product ID, revision, display name, sized variants, and optional image blob. Each variant has its own ID, display name, and integer price in centavos.
+- [Order model](src/features/queue/model.ts) stores the selected name, size, quantity, and a snapshot of the product ID, size ID, and unit price. Totals use quantity × saved unit price. Older and custom items can omit the price snapshot. Customer tickets receive the item name, size, and quantity.
+- A future backend can replace the catalog store and validate product IDs and prices when accepting new orders. Shared menu storage, authentication, POS integration, and payments are outside this demo.
+
 ## Test on the hosted demo
 
 Open [Buzzer Staff](https://buzzerrr.vercel.app/staff/), create an order, scan its QR with a phone, and open the link. The staff dialog replaces the QR with a confirmation for three seconds, then closes. Keep the ticket open while staff select **Notify** when the order is ready and **Collected** after pickup. The phone updates automatically and shows a simulated alert when the order is ready.

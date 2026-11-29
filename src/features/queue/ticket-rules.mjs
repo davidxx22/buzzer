@@ -3,15 +3,32 @@
 export const ticketStatuses = /** @type {const} */ (["waiting", "ready", "collected"]);
 export const qrConfirmationTtl = 5 * 60;
 export const orderLimits = { items: 8, name: 60, quantity: 99, notes: 240 };
+export const menuLineLimits = { sizeName: 20, unitPriceMinor: 9999999 };
 
-/** @typedef {{name: string, quantity: number}} OrderItem */
+/** @typedef {{productId: string, sizeId: string, unitPriceMinor: number}} MenuPrice */
+/** @typedef {{name: string, quantity: number, size?: string, menuPrice?: MenuPrice}} OrderItem */
+
+/** @param {unknown} value @param {number} maxLength @returns {value is string} */
+export function isItemLabel(value, maxLength) {
+  return typeof value === "string" && value.trim().length > 0 && value.length <= maxLength &&
+    !/[\x00-\x1f\x7f]/.test(value);
+}
+
+/** @param {unknown} value @returns {value is number} */
+export function isUnitPriceMinor(value) {
+  return typeof value === "number" && Number.isSafeInteger(value) &&
+    value >= 0 && value <= menuLineLimits.unitPriceMinor;
+}
 
 /** @param {unknown} value @returns {value is OrderItem[]} */
 export function isOrderItems(value) {
   return Array.isArray(value) && value.length > 0 && value.length <= orderLimits.items &&
-    value.every((item) => item && typeof item.name === "string" && item.name.trim().length > 0 &&
-      item.name.length <= orderLimits.name && !/[\x00-\x1f\x7f]/.test(item.name) &&
-      Number.isSafeInteger(item.quantity) && item.quantity >= 1 && item.quantity <= orderLimits.quantity);
+    value.every((item) => item && isItemLabel(item.name, orderLimits.name) &&
+      Number.isSafeInteger(item.quantity) && item.quantity >= 1 && item.quantity <= orderLimits.quantity &&
+      (item.size === undefined || isItemLabel(item.size, menuLineLimits.sizeName)) &&
+      (item.menuPrice === undefined || isItemLabel(item.size, menuLineLimits.sizeName) &&
+        isOrderId(item.menuPrice?.productId) && isOrderId(item.menuPrice?.sizeId) &&
+        isUnitPriceMinor(item.menuPrice?.unitPriceMinor)));
 }
 
 /** @param {unknown} value @returns {value is {revision: number, items: OrderItem[]}} */

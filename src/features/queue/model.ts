@@ -3,7 +3,8 @@ import { isOrderId, isOrderItems, isTicketStatus, orderLimits, ticketStatuses } 
 export { isOrderId, isOrderItems, isTicketStatus, orderLimits, ticketStatuses };
 export type TicketStatus = (typeof ticketStatuses)[number];
 
-export type OrderItem = { name: string; quantity: number };
+export type { OrderItem } from "./ticket-rules.mjs";
+import type { OrderItem } from "./ticket-rules.mjs";
 export type OrderDetails = { items: OrderItem[]; notes: string };
 
 export interface QueueTicket {
@@ -33,7 +34,40 @@ export function formatTicketNumber(ticket: QueueTicket) {
 }
 
 export function orderSummary(items: OrderItem[]) {
-  return items.map(({ name, quantity }) => `${quantity} × ${name}`).join(" · ");
+  return items.map((item) => `${item.quantity} × ${orderItemLabel(item)}`).join(" · ");
+}
+
+export function orderItemLabel({ name, size }: OrderItem) {
+  return size ? `${name} (${size})` : name;
+}
+
+export function pickupItems(items: OrderItem[]): OrderItem[] {
+  return items.map(({ name, quantity, size }) => ({ name, quantity, size }));
+}
+
+export function priceSummary(items: OrderItem[]) {
+  const pricedItems = items.filter((item) => item.menuPrice !== undefined);
+  return {
+    totalMinor: pricedItems.reduce((total, item) => total + (item.menuPrice?.unitPriceMinor ?? 0) * item.quantity, 0),
+    hasPrices: pricedItems.length > 0,
+    complete: pricedItems.length === items.length && items.length > 0,
+  };
+}
+
+function normalizeOrderDetails({ items, notes }: OrderDetails): OrderDetails {
+  return {
+    items: items.map(({ name, quantity, size, menuPrice }) => ({
+      name: name.trim(),
+      quantity,
+      size: size?.trim(),
+      menuPrice: menuPrice && {
+        productId: menuPrice.productId,
+        sizeId: menuPrice.sizeId,
+        unitPriceMinor: menuPrice.unitPriceMinor,
+      },
+    })),
+    notes: notes.trim(),
+  };
 }
 
 export function isOrderDetails(value: unknown): value is OrderDetails {
@@ -62,7 +96,7 @@ export function isPickupOrder(ticket: QueueTicket): ticket is PickupOrder {
 
 export function newPickupOrder(queue: QueueTicket[], id: string, details: OrderDetails): PickupOrder {
   const lastNumber = queue.reduce((last, ticket) => isPickupOrder(ticket) ? Math.max(last, ticket.number) : last, 0);
-  return { ...details, id, number: lastNumber + 1, status: "waiting", statusStartedAt: Date.now() };
+  return { ...normalizeOrderDetails(details), id, number: lastNumber + 1, status: "waiting", statusStartedAt: Date.now() };
 }
 
 export function nextStatus(status: TicketStatus) {
@@ -81,8 +115,7 @@ export function reviseWaitingOrder(ticket: QueueTicket, revision: number, detail
 
   return {
     ...ticket,
-    items: details.items.map(({ name, quantity }) => ({ name: name.trim(), quantity })),
-    notes: details.notes.trim(),
+    ...normalizeOrderDetails(details),
     revision: revision + 1,
   };
 }

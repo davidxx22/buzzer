@@ -4,7 +4,7 @@ import { BellRing, Ticket } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { formatTicketNumber, isOrderId, isPickupOrder, statusLabels, ticketStatuses, type OrderItem, type PickupOrder, type TicketStatus } from "./model";
+import { formatTicketNumber, isOrderId, isPickupOrder, orderItemLabel, statusLabels, ticketStatuses, type OrderItem, type PickupOrder, type TicketStatus } from "./model";
 import { QueueError } from "./queue-feedback";
 import { readTicketSnapshot } from "./ticket-link";
 import { readTicketStatus, reportPickupTicketOpened } from "./ticket-status";
@@ -193,7 +193,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
           )}
         </div>
         <ul aria-label="Order items" className="mt-6 space-y-1 text-base leading-6 [overflow-wrap:anywhere] sm:text-lg">
-          {order.items.map(({ name, quantity }, index) => <li key={index}>{quantity} × {name}</li>)}
+          {order.items.map((item, index) => <li key={index}>{item.quantity} × {orderItemLabel(item)}</li>)}
         </ul>
       </div>
       {hasFooter && (
