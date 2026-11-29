@@ -3,98 +3,113 @@
 import { useEffect, useRef } from "react";
 import type { TicketStatus } from "./model";
 
-const buzzIntervalMs = 4000;
+const vibrationDurationMs = 4000;
+const vibrationRefreshMs = 3500;
+const returnToTicketDelayMs = 2500;
 
-function playChime(audio: AudioContext) {
+function playPagerBuzz(audio: AudioContext) {
   const start = audio.currentTime;
   const tone = audio.createOscillator();
-  const gain = audio.createGain();
-  tone.frequency.setValueAtTime(660, start);
-  tone.frequency.setValueAtTime(880, start + 0.21);
-  gain.gain.setValueAtTime(0, start);
-  gain.gain.linearRampToValueAtTime(0.12, start + 0.02);
-  gain.gain.linearRampToValueAtTime(0, start + 0.18);
-  gain.gain.setValueAtTime(0, start + 0.21);
-  gain.gain.linearRampToValueAtTime(0.12, start + 0.23);
-  gain.gain.linearRampToValueAtTime(0, start + 0.43);
-  tone.connect(gain).connect(audio.destination);
-  function silence() {
-    if (!tone.onended) return;
-    tone.onended = null;
+  const wobble = audio.createOscillator();
+  const pitchRange = audio.createGain();
+  const volume = audio.createGain();
+
+  tone.type = "triangle";
+  tone.frequency.value = 740;
+  wobble.frequency.value = 8;
+  pitchRange.gain.value = 85;
+  volume.gain.setValueAtTime(0, start);
+  volume.gain.linearRampToValueAtTime(0.08, start + 0.015);
+  wobble.connect(pitchRange).connect(tone.frequency);
+  tone.connect(volume).connect(audio.destination);
+
+  tone.onended = () => {
+    wobble.disconnect();
+    pitchRange.disconnect();
     tone.disconnect();
-    gain.disconnect();
-  }
-  tone.onended = silence;
+    volume.disconnect();
+  };
+  wobble.start(start);
   tone.start(start);
-  tone.stop(start + 0.44);
-  return silence;
+
+  return () => {
+    const end = audio.currentTime;
+    volume.gain.cancelScheduledValues(end);
+    volume.gain.setTargetAtTime(0, end, 0.005);
+    wobble.stop(end + 0.025);
+    tone.stop(end + 0.025);
+  };
 }
 
 export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean) {
   const audio = useRef<AudioContext | null>(null);
 
-  useEffect(() => () => {
-    const context = audio.current;
-    audio.current = null;
-    if (context) void context.close().catch(() => {});
-  }, []);
-
   useEffect(() => {
     if (!isQrTicket || status === "collected") return;
-    let interval: number | undefined;
-    let silence: (() => void) | undefined;
-    let vibrated = false;
+    let alerting = false;
+    let returnTimer: number | undefined;
+    let vibrationTimer: number | undefined;
+    let stopSound: (() => void) | undefined;
+
+    function startSound() {
+      const context = audio.current;
+      if (!alerting || document.hidden || stopSound || context?.state !== "running") return;
+      stopSound = playPagerBuzz(context);
+    }
 
     function resumeAudio() {
       if (typeof window.AudioContext !== "function") return;
       try {
         const context = audio.current ??= new AudioContext();
-        if (context.state !== "running") void context.resume().catch(() => {});
+        if (context.state === "running") startSound();
+        else void context.resume().then(startSound).catch(() => {});
       } catch {
         // The visual Ready ticket still works when device playback is blocked.
       }
     }
 
+    function startVibration() {
+      if (!alerting || vibrationTimer !== undefined || navigator.userActivation?.hasBeenActive === false) return;
+      if (!navigator.vibrate?.(vibrationDurationMs)) return;
+      // Refresh before the preceding vibration request expires on supported devices.
+      vibrationTimer = window.setInterval(() => {
+        if (!document.hidden) navigator.vibrate?.(vibrationDurationMs);
+      }, vibrationRefreshMs);
+    }
+
     function handleInteraction(event: Event) {
       // Resume directly from the touch gesture. Safari may skip a click on plain ticket text.
-      if (event.isTrusted && !document.hidden) resumeAudio();
-    }
-
-    function pulse() {
-      if (document.hidden) return;
-      if (navigator.userActivation?.hasBeenActive !== false) {
-        vibrated = navigator.vibrate?.([150, 85, 150]) || vibrated;
-      }
-      const context = audio.current;
-      if (context?.state === "running") {
-        silence?.();
-        silence = playChime(context);
-      }
-    }
-
-    function start(immediately: boolean) {
-      if (status !== "ready" || document.hidden || interval !== undefined) return;
+      if (!event.isTrusted || document.hidden) return;
       resumeAudio();
-      if (immediately) pulse();
-      interval = window.setInterval(pulse, buzzIntervalMs);
+      startVibration();
+    }
+
+    function start() {
+      if (status !== "ready" || document.hidden || alerting) return;
+      alerting = true;
+      resumeAudio();
+      startVibration();
     }
 
     function stop() {
-      window.clearInterval(interval);
-      interval = undefined;
-      silence?.();
-      silence = undefined;
-      if (vibrated) navigator.vibrate?.(0);
-      vibrated = false;
+      alerting = false;
+      window.clearTimeout(returnTimer);
+      if (vibrationTimer !== undefined) {
+        window.clearInterval(vibrationTimer);
+        vibrationTimer = undefined;
+        navigator.vibrate?.(0);
+      }
+      stopSound?.();
+      stopSound = undefined;
     }
 
     function handleVisibility() {
       if (document.hidden) stop();
-      // Give the pickup status check a chance to refresh before the next alert.
-      else start(false);
+      // Check for a collection that might have happened while the ticket was hidden.
+      else if (status === "ready") returnTimer = window.setTimeout(start, returnToTicketDelayMs);
     }
 
-    start(true);
+    start();
     document.addEventListener("touchend", handleInteraction, { capture: true, passive: true });
     document.addEventListener("click", handleInteraction);
     document.addEventListener("keydown", handleInteraction);
@@ -109,4 +124,10 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean) 
       window.removeEventListener("pagehide", stop);
     };
   }, [isQrTicket, status]);
+
+  useEffect(() => () => {
+    const context = audio.current;
+    audio.current = null;
+    if (context) void context.close().catch(() => {});
+  }, []);
 }

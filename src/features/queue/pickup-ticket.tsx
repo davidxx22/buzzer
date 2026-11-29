@@ -78,7 +78,7 @@ function TicketReceipt({ items }: { items: OrderItem[] }) {
 }
 
 const waitingTitle = "Keep this ticket open";
-const waitingInstruction = "Tap anywhere on the ticket once to hear your pickup chime.";
+const waitingInstruction = "Tap the ticket once to hear the pickup buzzer.";
 const readyTitle = "Your order is ready";
 const readyInstruction = "Show this ticket at the pickup counter.";
 
