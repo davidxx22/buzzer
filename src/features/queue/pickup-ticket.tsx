@@ -53,8 +53,8 @@ function TicketReceipt({ items }: { items: OrderItem[] }) {
     <table aria-label="Order items" className="mx-auto w-full max-w-72 table-fixed border-collapse text-sm">
       <colgroup>
         <col />
-        <col className="w-14" />
-        <col className="w-[36%]" />
+        <col className="w-12" />
+        <col className="w-10" />
       </colgroup>
       <thead className="sr-only">
         <tr>
@@ -259,17 +259,20 @@ function TicketDetails({ order, connection, liveId, scanId }: {
 
   return (
     <TicketShell tone={connection === "live" ? order.status : "waiting"}>
-      <div className="pickup-ticket-content flex-1 px-6 pb-8 sm:px-8">
+      <div className="pickup-ticket-content flex flex-1 flex-col px-6 sm:px-8">
         <TicketHeader status={headerStatus} />
-        <h1 className="mx-auto mt-6 mb-10 grid w-fit max-w-full justify-items-center gap-1 text-center sm:mt-8">
-          <span className="text-lg font-bold">No.</span>
-          <span className="scale-y-150 font-display text-[clamp(7.5rem,42vw,11rem)] leading-[1.29] font-bold tabular-nums [overflow-wrap:anywhere]">{number}</span>
-        </h1>
-        <TicketReceipt items={order.items} />
+        <div className="flex flex-1 flex-col justify-center gap-6 py-6">
+          <h1 className="mx-auto grid w-fit max-w-full justify-items-center text-center">
+            <span className="text-base leading-none font-bold">No.</span>
+            <span className="scale-y-150 font-display text-[clamp(7.5rem,42vw,11rem)] leading-[1.12] font-bold tabular-nums [overflow-wrap:anywhere]">{number}</span>
+          </h1>
+          <TicketReceipt items={order.items} />
+        </div>
       </div>
       <footer className="ticket-seam pickup-ticket-stub grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-4 px-6 pt-5 sm:px-8 sm:pt-6">
-        <span aria-hidden="true" className="justify-self-center font-display text-[clamp(2.5rem,13vw,3.75rem)] leading-none font-bold tabular-nums [writing-mode:vertical-rl] rotate-180">
-          {number}
+        <span aria-hidden="true" className="flex rotate-180 items-baseline gap-1 justify-self-center font-display leading-none font-bold tabular-nums [writing-mode:vertical-rl]">
+          <span className="text-xs leading-none">No.</span>
+          <span className="text-[clamp(2.5rem,13vw,3.75rem)] leading-none">{number}</span>
         </span>
         <div className="border-s border-current/20 ps-4" role={showAlert ? "alert" : undefined}>
           <p className="text-base leading-snug font-semibold">{instructionTitle}</p>
