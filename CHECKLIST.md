@@ -53,6 +53,7 @@
 - [x] Verify edits preserve the order number and timer, reject stale saves, and show updated items on the original live pickup link in the shared demo and a local hosted-mode test.
 - [x] Verify menu creation, editing, deletion, and optional image persistence after a refresh in a 375px browser viewport.
 - [x] Verify a multi-item menu order with notes, a live total, and saved prices after editing the catalog.
+- [x] Verify uploaded photos and the no-photo placeholder in the order picker, visible size prices, keyboard size selection, and switching products. Check the dialogs on desktop and at 375px.
 - [x] Decode the menu order QR and verify the confirmation, Notify alert, and Collected in a separate browser session on the local demo.
 
 ## Later phases

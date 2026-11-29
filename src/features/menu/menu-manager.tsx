@@ -52,7 +52,7 @@ export function MenuManager({ onClose }: { onClose: () => void }) {
       {error && <p role="alert" className="mb-4 rounded-lg bg-danger-surface p-3 text-sm text-danger">{error}</p>}
       {screen.kind === "list" && (
         <div className="space-y-4">
-          <p className="text-sm text-muted-foreground">Menu products and photos are saved on this browser and device.</p>
+          <p className="text-sm text-muted-foreground">Products and photos are saved in this browser</p>
           {products === null ? (
             error
               ? <Button type="button" variant="outline" onClick={() => { setError(""); setAttempt((current) => current + 1); }}>Try again</Button>
@@ -60,18 +60,23 @@ export function MenuManager({ onClose }: { onClose: () => void }) {
           ) : (
             <>
               {products.length ? (
-                <ul aria-label="Menu products" className="divide-y divide-border rounded-xl border border-border">
+                <ul aria-label="Menu products" className="divide-y divide-border border-y border-border">
                   {products.map((product) => (
-                    <li key={product.id} className="flex flex-wrap items-start gap-3 px-3 py-3">
+                    <li key={product.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
                       <ProductThumbnail image={product.image} />
-                      <div className="min-w-40 flex-1 [overflow-wrap:anywhere]">
+                      <div className="min-w-0 [overflow-wrap:anywhere]">
                         <p className="text-base font-semibold">{product.name}</p>
-                        <ul aria-label={`${product.name} sizes`} className="mt-1 space-y-1 text-sm text-muted-foreground">
-                          {product.sizes.map((size) => <li key={size.id}>{size.name} · {formatPrice(size.priceMinor)}</li>)}
+                        <ul aria-label={`${product.name} sizes`} className="mt-1 max-w-56 space-y-1 text-sm">
+                          {product.sizes.map((size) => (
+                            <li key={size.id} className="flex justify-between gap-2">
+                              <span className="min-w-0 text-muted-foreground">{size.name}</span>
+                              <span className="shrink-0 tabular-nums">{formatPrice(size.priceMinor)}</span>
+                            </li>
+                          ))}
                         </ul>
                       </div>
-                      <div className="flex gap-1">
-                        <Button type="button" variant="outline" className="px-3" aria-label={`Edit ${product.name}`} onClick={() => show({ kind: "form", product })}>Edit</Button>
+                      <div className="col-start-2 flex flex-wrap gap-1 sm:col-start-3">
+                        <Button type="button" variant="ghost" className="px-3" aria-label={`Edit ${product.name}`} onClick={() => show({ kind: "form", product })}>Edit</Button>
                         <Button type="button" variant="ghost" className="px-3 text-danger" aria-label={`Delete ${product.name}`} onClick={() => show({ kind: "delete", product })}>Delete</Button>
                       </div>
                     </li>

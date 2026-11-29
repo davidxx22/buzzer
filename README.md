@@ -22,7 +22,7 @@ npm run build
 
 1. Open **Staff → Manage menu → Add product**. Enter a product name and at least one named size with a price in Philippine pesos. Add a JPEG, PNG, or WebP image up to 2 MB if you have one. Products without a photo show a placeholder.
 2. Save the product. Use **Edit** to update sizes, prices, or the photo, and **Delete** to remove the product from the menu.
-3. Open **New order**. Choose a product, size, and quantity. Use **Add item** for more lines and enter notes if needed. The total updates as you make selections. Choose **Custom item** to enter an item with no saved price. If the menu is empty, enter the item name directly. An order with custom items shows a menu subtotal for its priced lines.
+3. Open **New order**. Pick a product from the photo grid, tap a size to select its price, and enter the quantity. Use **Change** to reopen the grid for that line or **Add item** for another line. Enter notes if needed. The total updates as you make selections. Choose **Custom item** to enter an item with no saved price. If the menu is empty, enter the item name directly. An order with custom items shows a menu subtotal for its priced lines.
 4. Create the order and show its QR. **Details** shows the saved items and total. While waiting, you can change quantities or add menu items in **Edit order**. Existing items keep their saved prices unless you select a current menu product and size.
 
 Menu products and images are saved in the browser’s IndexedDB and survive a refresh on the same device, browser profile, and site address. Localhost and the hosted site each have their own menu. Clearing site storage removes it. Staff on another device or browser use their own menu, including when the order queue is running in shared Wi-Fi mode.
