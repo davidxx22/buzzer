@@ -64,6 +64,8 @@
 - [x] Verify the Ready headline fits on two centered lines at 320px and 375px. The order details sit above the numbered stub and its pickup instructions.
 - [x] Verify the Collected headline and subheadline match Ready typography at 320px and 375px. The numbered stub shows Pickup complete and See you next time!
 - [x] Verify the same tear-off motion plays once for each live transition from Waiting to Ready and Ready to Collected. Verify reduced-motion settings and direct links show the ticket immediately.
+- [x] Verify Enable buzz plays one chime and requests vibration in the customer browser after Notify. Verify the visual Ready ticket works with buzz off or unsupported.
+- [ ] Verify the chime and vibration on a physical phone.
 
 ## Later phases
 

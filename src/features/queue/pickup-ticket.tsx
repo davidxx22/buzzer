@@ -7,6 +7,7 @@ import { isOrderId, isPickupOrder, ticketStatuses, type OrderItem, type PickupOr
 import { QueueError } from "./queue-feedback";
 import { readTicketSnapshot } from "./ticket-link";
 import { readTicketStatus, reportPickupTicketOpened } from "./ticket-status";
+import { usePickupBuzz } from "./use-pickup-buzz";
 import { useQueue } from "./use-queue";
 
 function TicketShell({ children, tone = "waiting" }: { children: ReactNode; tone?: TicketStatus }) {
@@ -19,11 +20,12 @@ function TicketShell({ children, tone = "waiting" }: { children: ReactNode; tone
   );
 }
 
-function TicketHeader({ lightLogo }: { lightLogo?: boolean }) {
+function TicketHeader({ lightLogo, children }: { lightLogo?: boolean; children?: ReactNode }) {
   return (
     <header className="flex items-center gap-2">
       <div className="shrink-0"><CoffeeShopLogo compact light={lightLogo} /></div>
       <p className="text-sm font-semibold">Cafe</p>
+      {children && <div className="ms-auto flex h-9 items-center">{children}</div>}
     </header>
   );
 }
@@ -77,7 +79,9 @@ function TicketReceipt({ items }: { items: OrderItem[] }) {
 }
 
 const waitingTitle = "Keep this ticket open";
-const waitingInstruction = "We'll buzz your phone when your order is ready.";
+const waitingInstruction = "Enable buzz for a pickup alert.";
+const enabledInstruction = "Keep this ticket visible for your pickup alert.";
+const unavailableInstruction = "This ticket will update when your order is ready.";
 const readyTitle = "Your order is ready";
 const readyInstruction = "Show this ticket at the pickup counter.";
 
@@ -238,6 +242,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
 }) {
   const [outgoingTicket, setOutgoingTicket] = useState<{ status: "waiting" | "ready"; items: OrderItem[] } | null>(null);
   const liveStatus = connection === "live" ? order.status : null;
+  const { state: buzzState, enable: enableBuzz } = usePickupBuzz(liveStatus);
   const previousTicket = useRef({ status: liveStatus, items: order.items });
 
   useLayoutEffect(() => {
@@ -294,9 +299,12 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   const ready = tone === "ready";
   const collected = tone === "collected";
   const outgoingReady = outgoingTicket?.status === "ready";
+  const canEnableBuzz = buzzState === "off" || buzzState === "enabling";
+  const waitingMessage = buzzState === "enabled" ? enabledInstruction
+    : buzzState === "unavailable" ? unavailableInstruction : waitingInstruction;
 
   let instructionTitle = waitingTitle;
-  let instruction = waitingInstruction;
+  let instruction = waitingMessage;
   if (connection === "snapshot" || connection === "unavailable") {
     instructionTitle = connection === "snapshot" ? "Ticket snapshot" : "Live updates unavailable";
     instruction = "Ask staff to show the QR again for live updates.";
@@ -315,7 +323,18 @@ function TicketDetails({ order, connection, liveId, scanId }: {
     <TicketShell tone={tone}>
       <div className={`flex flex-1 flex-col ${outgoingTicket ? "pickup-ticket-reveal" : ""}`}>
         <div className="pickup-ticket-content flex flex-1 flex-col px-6 sm:px-8">
-          <TicketHeader lightLogo={ready} />
+          <TicketHeader lightLogo={ready}>
+            {liveStatus === "waiting" && canEnableBuzz && (
+              <button
+                type="button"
+                className="min-h-11 cursor-pointer text-sm font-semibold underline underline-offset-4 focus-visible:outline-paper-ink"
+                disabled={buzzState === "enabling"}
+                onClick={() => void enableBuzz()}
+              >
+                {buzzState === "enabling" ? "Enabling buzz…" : "Enable buzz"}
+              </button>
+            )}
+          </TicketHeader>
           {ready || collected ? (
             <TicketMessage collected={collected} />
           ) : (
@@ -340,7 +359,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
             </div>
           </div>
           <div className="pickup-ticket-stub-fade">
-            <TicketStub number={number} title={outgoingReady ? readyTitle : waitingTitle} instruction={outgoingReady ? readyInstruction : waitingInstruction} />
+            <TicketStub number={number} title={outgoingReady ? readyTitle : waitingTitle} instruction={outgoingReady ? readyInstruction : waitingMessage} />
           </div>
         </div>
       )}
