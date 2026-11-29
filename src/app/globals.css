@@ -175,7 +175,12 @@
   }
 
   .pickup-ticket-paper {
+    --pickup-number-size: clamp(7.5rem, 42vw, 11rem);
     min-height: min(43rem, calc(100svh - 6rem));
+  }
+
+  .pickup-ticket-ready-message {
+    min-block-size: calc(1.38 * var(--pickup-number-size) + 1.75rem);
   }
 
   .pickup-ticket-content {

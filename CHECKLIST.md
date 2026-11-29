@@ -45,7 +45,7 @@
 - [x] Verify the smaller notepad uses a 128px image box on narrow phones and 144px on larger screens. Verify New order opens the form and the empty state returns after the last active order is collected.
 - [x] Verify collected rows show the ticket number, QR icon, and Details, with items, notes, and status available in the Details dialog.
 - [x] Verify the sort icon fits beside both tabs on narrow portrait screens and the text dropdown appears on landscape phones and tablets. Verify the menu fits, both choices work, and the selected sort survives rotation.
-- [x] Verify Notify updates the customer stub to the ready message, and Collected updates the stub and moves the staff ticket to Collected orders.
+- [x] Verify Notify shows the large ready message and I’m coming acknowledges pickup. Verify Collected updates the customer stub and moves the staff ticket to Collected orders.
 - [x] Verify the QR icon opens the pickup dialog and Notify and Collected have matching dimensions.
 - [x] Verify the Details button sits between the QR icon and Notify or Collected, opens Order details, and offers editing only for waiting orders.
 - [x] Verify both New order buttons and Add item are text-only, and staff can add items when creating an order or editing it from Details.
@@ -61,7 +61,7 @@
 - [x] Verify the logo blends into the pickup ticket, the main and stub numbers are larger, and the item rows sit lower with less space between them.
 - [x] Verify the taller pickup number has an 8px downward offset beneath the semibold, condensed Your number label. The item list sits slightly lower and the tear-off stub shows just the digits.
 - [x] Verify Caramel Machiatto fits on one line at 320px.
-- [x] Verify Waiting, Ready, and Collected share the same number, order details, scallops, and perforated stub at 320px and 375px. The header shows the cafe brand and the stub announces the live changes.
+- [x] Verify Waiting, Ready, and Collected share scalloped paper and keep the order details aligned at 320px and 375px. The Ready headline fits on two centered lines and the header shows the cafe brand.
 
 ## Later phases
 

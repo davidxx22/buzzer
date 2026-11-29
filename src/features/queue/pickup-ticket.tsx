@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { CoffeeShopLogo } from "@/components/brand-marks";
+import { Button } from "@/components/ui/button";
 import { isOrderId, isPickupOrder, ticketStatuses, type OrderItem, type PickupOrder, type TicketStatus } from "./model";
 import { QueueError } from "./queue-feedback";
 import { readTicketSnapshot } from "./ticket-link";
@@ -194,6 +195,8 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   liveId?: string;
   scanId?: string;
 }) {
+  const [acknowledged, setAcknowledged] = useState(false);
+
   useEffect(() => {
     if (!scanId || connection !== "live") return;
     const confirmationId = scanId;
@@ -230,6 +233,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
 
   const number = String(order.number).padStart(2, "0");
   const tone = connection === "live" ? order.status : "waiting";
+  const ready = tone === "ready";
 
   let instructionTitle = "Keep this ticket open";
   let instruction = "We'll buzz your phone when your order is ready.";
@@ -239,9 +243,6 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   } else if (connection === "connecting") {
     instructionTitle = "Checking your order";
     instruction = "Keep this ticket open while we check the pickup status.";
-  } else if (tone === "ready") {
-    instructionTitle = "Your order is ready";
-    instruction = "Show this ticket at the pickup counter.";
   } else if (tone === "collected") {
     instructionTitle = "Order collected";
     instruction = "Thank you! Enjoy your order.";
@@ -250,24 +251,52 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   return (
     <TicketShell tone={tone}>
       <div className="pickup-ticket-content flex flex-1 flex-col px-6 sm:px-8">
-        <TicketHeader lightLogo={tone === "ready"} />
-        <h1 aria-label={`Your number ${number}`} className="mx-auto mt-7 grid w-fit max-w-full justify-items-center text-center sm:mt-9">
-          <span className="translate-y-5 font-display text-[1.75rem] leading-none font-semibold">Your number</span>
-          <span className="translate-y-2 scale-y-[1.6] font-display text-[clamp(7.5rem,42vw,11rem)] leading-[1.38] font-bold tabular-nums [overflow-wrap:anywhere]">{number}</span>
-        </h1>
+        <TicketHeader lightLogo={ready} />
+        <span role="status" aria-atomic="true" className="sr-only">
+          {ready ? "Your order is ready. Please pick it up at the counter." : ""}
+        </span>
+        {ready ? (
+          <div className="pickup-ticket-ready-message @container mt-7 flex flex-col items-center justify-center text-center sm:mt-9">
+            <h1 className="font-display text-[length:min(6.5rem,25cqi)] leading-[0.9] font-bold">
+              <span className="block">Your order</span>{" "}
+              <span className="block">is ready.</span>
+            </h1>
+            <p className="mt-4 translate-y-1 text-base leading-snug font-semibold sm:text-lg">Please pick it up at the counter</p>
+          </div>
+        ) : (
+          <h1 aria-label={`Your number ${number}`} className="mx-auto mt-7 grid w-fit max-w-full justify-items-center text-center sm:mt-9">
+            <span className="translate-y-5 font-display text-[1.75rem] leading-none font-semibold">Your number</span>
+            <span className="translate-y-2 scale-y-[1.6] font-display text-(length:--pickup-number-size) leading-[1.38] font-bold tabular-nums [overflow-wrap:anywhere]">{number}</span>
+          </h1>
+        )}
         <div className="flex flex-1 flex-col justify-center pt-3 pb-7">
           <TicketReceipt items={order.items} />
         </div>
       </div>
-      <footer className="ticket-seam pickup-ticket-stub grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-4 px-6 pt-5 sm:px-8 sm:pt-6">
-        <span aria-hidden="true" className="rotate-180 justify-self-center font-display text-[clamp(2.5rem,13vw,3.75rem)] leading-none font-bold tabular-nums [writing-mode:vertical-rl]">
-          {number}
-        </span>
-        <div role="status" aria-atomic="true" className="border-s border-current/20 ps-4">
-          <p className="text-base leading-snug font-semibold">{instructionTitle}</p>
-          <p className="mt-1 text-sm leading-relaxed">{instruction}</p>
-        </div>
-      </footer>
+      {ready ? (
+        <footer className="pickup-ticket-stub flex items-end px-6 pt-5 sm:px-8 sm:pt-6">
+          <Button
+            type="button"
+            size="large"
+            aria-disabled={acknowledged}
+            className="w-full bg-[var(--paper-light-ink)] text-paper-ink hover:bg-paper-cream aria-disabled:cursor-default aria-disabled:hover:bg-[var(--paper-light-ink)]"
+            onClick={() => setAcknowledged(true)}
+          >
+            {acknowledged ? "On my way" : "I’m coming"}
+          </Button>
+          <span role="status" className="sr-only">{acknowledged ? "Pickup acknowledged." : ""}</span>
+        </footer>
+      ) : (
+        <footer className="ticket-seam pickup-ticket-stub grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-4 px-6 pt-5 sm:px-8 sm:pt-6">
+          <span aria-hidden="true" className="rotate-180 justify-self-center font-display text-[clamp(2.5rem,13vw,3.75rem)] leading-none font-bold tabular-nums [writing-mode:vertical-rl]">
+            {number}
+          </span>
+          <div role="status" aria-atomic="true" className="border-s border-current/20 ps-4">
+            <p className="text-base leading-snug font-semibold">{instructionTitle}</p>
+            <p className="mt-1 text-sm leading-relaxed">{instruction}</p>
+          </div>
+        </footer>
+      )}
     </TicketShell>
   );
 }
