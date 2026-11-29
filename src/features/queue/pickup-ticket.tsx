@@ -10,7 +10,7 @@ import { readTicketSnapshot } from "./ticket-link";
 import { readTicketStatus, reportPickupTicketOpened } from "./ticket-status";
 import { useQueue } from "./use-queue";
 
-function TicketShell({ children, tone }: { children: ReactNode; tone?: TicketStatus }) {
+function TicketShell({ children, tone = "waiting" }: { children: ReactNode; tone?: TicketStatus }) {
   return (
     <div className="pickup-ticket-frame mx-auto max-w-lg sm:px-4 sm:py-12">
       <article className="ticket-paper ticket-edge pickup-ticket-paper flex flex-col" data-tone={tone}>
@@ -22,13 +22,13 @@ function TicketShell({ children, tone }: { children: ReactNode; tone?: TicketSta
 
 function TicketHeader({ status }: { status?: string }) {
   return (
-    <header className="flex items-center justify-between gap-3 border-b border-current/20 pb-4">
+    <header className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2">
         <div className="shrink-0 rounded-lg bg-[var(--paper-white)]"><CoffeeShopLogo /></div>
-        <p className="text-sm font-semibold">Pickup ticket</p>
+        <p className="text-sm font-semibold">Cafe</p>
       </div>
       {status && (
-        <p role="status" aria-atomic="true" className="rounded-md border border-current/40 px-2.5 py-1.5 text-end text-xs font-semibold">
+        <p role="status" aria-atomic="true" className="text-end text-xs font-semibold">
           {status}
         </p>
       )}
@@ -39,17 +39,17 @@ function TicketHeader({ status }: { status?: string }) {
 function TicketReceipt({ items }: { items: OrderItem[] }) {
   const { totalMinor, hasPrices, complete } = priceSummary(items);
   return (
-    <table aria-label="Order items" className="pickup-receipt w-full table-fixed border-collapse text-sm">
+    <table aria-label="Order items" className="mx-auto w-full max-w-72 table-fixed border-collapse text-sm">
       <colgroup>
         <col />
         <col className="w-11" />
         <col className="w-[min(8rem,42%)]" />
       </colgroup>
-      <thead className="border-b border-current/20 text-xs">
+      <thead className="sr-only">
         <tr>
-          <th scope="col" className="pb-2 text-start font-semibold">Item</th>
-          <th scope="col" className="pb-2 text-center font-semibold">Qty</th>
-          <th scope="col" className="pb-2 text-end font-semibold">Amount</th>
+          <th scope="col">Item</th>
+          <th scope="col">Quantity</th>
+          <th scope="col">Amount</th>
         </tr>
       </thead>
       <tbody>
@@ -242,7 +242,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   const showAlert = order.status === "ready" && connection === "live";
 
   let instructionTitle = "Keep this ticket open";
-  let instruction = "A simulated pickup alert will appear here when your order is ready.";
+  let instruction = "We'll buzz your phone when your order is ready.";
   if (connection === "snapshot" || connection === "unavailable") {
     instructionTitle = connection === "snapshot" ? "Ticket snapshot" : "Live updates unavailable";
     instruction = "Ask staff to show the QR again for live updates.";
@@ -261,9 +261,9 @@ function TicketDetails({ order, connection, liveId, scanId }: {
     <TicketShell tone={connection === "live" ? order.status : "waiting"}>
       <div className="pickup-ticket-content flex-1 px-6 pb-8 sm:px-8">
         <TicketHeader status={headerStatus} />
-        <h1 className="mx-auto my-6 grid w-fit min-w-36 max-w-full justify-items-center gap-1 rounded-xl bg-paper-ink px-6 pt-3 pb-4 text-center text-[var(--paper-light-ink)] sm:my-8">
+        <h1 className="mx-auto my-6 grid w-fit max-w-full justify-items-center gap-1 text-center sm:my-8">
           <span className="text-sm font-semibold">No.</span>
-          <span className="font-display text-[clamp(4.5rem,20vw,7rem)] leading-[0.86] font-semibold tabular-nums [overflow-wrap:anywhere]">{number}</span>
+          <span className="font-display text-[clamp(6rem,26vw,9rem)] leading-[0.86] font-semibold tabular-nums [overflow-wrap:anywhere]">{number}</span>
         </h1>
         <TicketReceipt items={order.items} />
       </div>

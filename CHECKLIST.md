@@ -21,7 +21,7 @@
 - [x] Verify the hosted ticket relay from Waiting to Ready to Collected in two separate browsers.
 - [ ] Run the pickup check with a physical phone on the same Wi-Fi.
 - [x] Verify desktop and 375px mobile layouts, keyboard focus, and collected orders.
-- [x] Verify the ticket-themed landing page and staff queue, plus the live pink Waiting, green Ready, and neutral Collected ticket states.
+- [x] Verify the ticket-themed landing page and staff queue, plus the green Ready and neutral Collected pickup ticket states.
 - [x] Verify ready orders move above the waiting section and keep keyboard focus in Active orders.
 - [x] Verify the heading, counts, and order lists fit inside one staff queue card on desktop and mobile.
 - [x] Verify the staff queue’s waiting number stubs use #A4161A with readable light text, while customer waiting tickets stay pink.
@@ -57,6 +57,7 @@
 - [x] Verify that an eight-item order shows one editor at a time, pins the total and actions, and supports editing and removing compact rows on desktop and in portrait and landscape mobile layouts.
 - [x] Decode the menu order QR and verify the confirmation, Notify alert, and Collected in a separate browser session on the local demo.
 - [x] Verify the mobile pickup receipt fills the viewport, places the logo within the ticket, and shows prices, totals, and the perforated status stub. Verify older links and unpriced items still display.
+- [x] Verify the waiting receipt uses the queue background, shows Cafe and plain Waiting text, and centers the larger ticket number and compact receipt.
 
 ## Later phases
 

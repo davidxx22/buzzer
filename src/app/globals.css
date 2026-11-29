@@ -178,16 +178,16 @@
     min-height: min(43rem, calc(100svh - 6rem));
   }
 
+  .pickup-ticket-paper[data-tone="waiting"] {
+    --paper: var(--background);
+  }
+
   .pickup-ticket-content {
     padding-block-start: max(1.25rem, env(safe-area-inset-top));
   }
 
   .pickup-ticket-stub {
     padding-block-end: max(1.5rem, env(safe-area-inset-bottom));
-  }
-
-  .pickup-receipt tbody tr + tr {
-    border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
   }
 
   @media (max-width: 39.999rem) {
