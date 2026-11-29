@@ -56,8 +56,8 @@
 - [x] Verify uploaded photos and the no-photo placeholder in the order picker, visible size prices, keyboard size selection, and switching products. Check the dialogs on desktop and at 375px.
 - [x] Verify that an eight-item order shows one editor at a time, pins the total and actions, and supports editing and removing compact rows on desktop and in portrait and landscape mobile layouts.
 - [x] Decode the menu order QR and verify the confirmation, Notify alert, and Collected in a separate browser session on the local demo.
-- [x] Verify the mobile pickup receipt fills the viewport, places the logo within the ticket, and shows prices, totals, and the perforated status stub. Verify older links and unpriced items still display.
-- [x] Verify the waiting receipt uses the queue background, shows Cafe and plain Waiting text, and centers the larger ticket number and compact receipt.
+- [x] Verify the mobile pickup receipt fills the viewport and shows the perforated status stub. Verify older links and unpriced items still display.
+- [x] Verify the pink waiting ticket shows a smaller cafe logo, bolder ticket number, and compact rows with size abbreviations in the middle and quantities on the right.
 
 ## Later phases
 

@@ -16,7 +16,7 @@ Buzzer is a restaurant queue and order pickup demo. Use fictional orders. The Ve
 - Staff create waiting orders with their own pickup numbers and QR tickets. Staff move waiting tickets to `ready`, then `collected`. Repeat or stale actions leave the current state intact.
 - The Wi-Fi demo serves statuses from shared storage. The hosted demo publishes the status when staff show a QR and before saving each later status change.
 - Preserve visible status text, keyboard access to queue actions, and accessible status announcements. Show the simulated pickup alert automatically on an open live ticket when that order is ready.
-- Keep the menu and its photos in browser storage. Save a name, size, and price snapshot on each menu order line so later catalog edits leave existing tickets intact. Customer pickup receipts include names, sizes, quantities, and saved prices.
+- Keep the menu and its photos in browser storage. Save a name, size, and price snapshot on each menu order line so later catalog edits leave existing tickets intact. Customer pickup tickets display item names, size abbreviations, and quantities.
 
 ## Verify and resume
 

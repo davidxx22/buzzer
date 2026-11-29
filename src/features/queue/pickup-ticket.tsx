@@ -3,8 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { CoffeeShopLogo } from "@/components/brand-marks";
-import { formatPrice } from "@/features/menu/model";
-import { isOrderId, isPickupOrder, orderItemPrice, priceSummary, statusLabels, ticketStatuses, type OrderItem, type PickupOrder, type TicketStatus } from "./model";
+import { isOrderId, isPickupOrder, statusLabels, ticketStatuses, type OrderItem, type PickupOrder, type TicketStatus } from "./model";
 import { QueueError } from "./queue-feedback";
 import { readTicketSnapshot } from "./ticket-link";
 import { readTicketStatus, reportPickupTicketOpened } from "./ticket-status";
@@ -24,7 +23,7 @@ function TicketHeader({ status }: { status?: string }) {
   return (
     <header className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2">
-        <div className="shrink-0 rounded-lg bg-[var(--paper-white)]"><CoffeeShopLogo /></div>
+        <div className="shrink-0 rounded-lg bg-[var(--paper-white)]"><CoffeeShopLogo compact /></div>
         <p className="text-sm font-semibold">Cafe</p>
       </div>
       {status && (
@@ -36,49 +35,50 @@ function TicketHeader({ status }: { status?: string }) {
   );
 }
 
+const standardSizes = new Map([
+  ["extra small", "XS"], ["small", "S"], ["medium", "M"], ["large", "L"],
+  ["extra large", "XL"], ["regular", "R"],
+]);
+
+function sizeAbbreviation(size: string) {
+  const words = size.trim().split(/[\s-]+/).filter(Boolean);
+  const name = words.join(" ").toLowerCase();
+  return standardSizes.get(name) ?? (words.length > 1
+    ? words.map((word) => Array.from(word)[0]).join("").toUpperCase()
+    : Array.from(words[0] ?? "").slice(0, 3).join("").toUpperCase());
+}
+
 function TicketReceipt({ items }: { items: OrderItem[] }) {
-  const { totalMinor, hasPrices, complete } = priceSummary(items);
   return (
     <table aria-label="Order items" className="mx-auto w-full max-w-72 table-fixed border-collapse text-sm">
       <colgroup>
         <col />
-        <col className="w-11" />
-        <col className="w-[min(8rem,42%)]" />
+        <col className="w-14" />
+        <col className="w-[36%]" />
       </colgroup>
       <thead className="sr-only">
         <tr>
           <th scope="col">Item</th>
+          <th scope="col">Size</th>
           <th scope="col">Quantity</th>
-          <th scope="col">Amount</th>
         </tr>
       </thead>
       <tbody>
-        {items.map((item, index) => {
-          const unitPrice = orderItemPrice(item);
-          return (
-            <tr key={index}>
-              <th scope="row" className="py-2.5 pe-2 text-start align-top font-medium [overflow-wrap:anywhere]">
-                {item.name}
-                {item.size && <span className="mt-0.5 block text-xs font-normal">{item.size}</span>}
-              </th>
-              <td className="py-2.5 text-center align-top tabular-nums">{item.quantity}</td>
-              <td className="py-2.5 text-end align-top tabular-nums">
-                {unitPrice === undefined ? <span aria-label="Price unavailable">—</span> : formatPrice(unitPrice * item.quantity)}
-              </td>
-            </tr>
-          );
-        })}
+        {items.map((item, index) => (
+          <tr key={index}>
+            <th scope="row" className="py-2.5 pe-2 text-start align-top font-medium [overflow-wrap:anywhere]">{item.name}</th>
+            <td className="py-2.5 text-center align-top [overflow-wrap:anywhere]">
+              {item.size && (
+                <>
+                  <abbr aria-hidden="true" title={item.size} className="no-underline">{sizeAbbreviation(item.size)}</abbr>
+                  <span className="sr-only">{item.size}</span>
+                </>
+              )}
+            </td>
+            <td className="py-2.5 text-end align-top tabular-nums">{item.quantity}</td>
+          </tr>
+        ))}
       </tbody>
-      <tfoot className="border-t border-current/30 font-semibold">
-        <tr>
-          <th scope="row" colSpan={2} className="pt-3 text-start">
-            {hasPrices && !complete ? "Priced items subtotal" : "Total"}
-          </th>
-          <td className="pt-3 text-end tabular-nums min-[360px]:text-base">
-            {hasPrices ? formatPrice(totalMinor) : <span aria-label="Total unavailable">—</span>}
-          </td>
-        </tr>
-      </tfoot>
     </table>
   );
 }
@@ -262,8 +262,8 @@ function TicketDetails({ order, connection, liveId, scanId }: {
       <div className="pickup-ticket-content flex-1 px-6 pb-8 sm:px-8">
         <TicketHeader status={headerStatus} />
         <h1 className="mx-auto my-6 grid w-fit max-w-full justify-items-center gap-1 text-center sm:my-8">
-          <span className="text-sm font-semibold">No.</span>
-          <span className="font-display text-[clamp(6rem,26vw,9rem)] leading-[0.86] font-semibold tabular-nums [overflow-wrap:anywhere]">{number}</span>
+          <span className="text-lg font-bold">No.</span>
+          <span className="font-display text-[clamp(7rem,32vw,11rem)] leading-[0.86] font-bold tabular-nums [overflow-wrap:anywhere]">{number}</span>
         </h1>
         <TicketReceipt items={order.items} />
       </div>

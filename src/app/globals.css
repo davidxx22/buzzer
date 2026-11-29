@@ -178,10 +178,6 @@
     min-height: min(43rem, calc(100svh - 6rem));
   }
 
-  .pickup-ticket-paper[data-tone="waiting"] {
-    --paper: var(--background);
-  }
-
   .pickup-ticket-content {
     padding-block-start: max(1.25rem, env(safe-area-inset-top));
   }
