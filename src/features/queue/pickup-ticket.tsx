@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { CoffeeShopLogo } from "@/components/brand-marks";
+import { Button } from "@/components/ui/button";
 import { isOrderId, isPickupOrder, statusLabels, ticketStatuses, type OrderItem, type PickupOrder, type TicketStatus } from "./model";
 import { QueueError } from "./queue-feedback";
 import { readTicketSnapshot } from "./ticket-link";
@@ -208,6 +209,9 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   liveId?: string;
   scanId?: string;
 }) {
+  const ready = order.status === "ready" && connection === "live";
+  const [acknowledged, setAcknowledged] = useState(false);
+
   useEffect(() => {
     if (!scanId || connection !== "live") return;
     const confirmationId = scanId;
@@ -246,7 +250,40 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   const statusLabel = order.status === "ready" ? "Ready for pickup" : statusLabels[order.status];
   const headerStatus = connection === "live" ? statusLabel
     : connection === "connecting" ? "Checking status…" : `Last known · ${statusLabel}`;
-  const showAlert = order.status === "ready" && connection === "live";
+
+  if (ready) {
+    return (
+      <TicketShell tone="ready">
+        <div className="pickup-ticket-content flex flex-1 flex-col px-6 sm:px-8">
+          <TicketHeader status={statusLabel} tone="ready" />
+          <div className="mt-8 sm:mt-10">
+            <h1 className="max-w-[9ch] font-display text-[clamp(3.5rem,14vw,5.5rem)] leading-[0.9] font-bold">
+              Your order is ready.
+            </h1>
+            <p className="mt-4 text-base leading-snug font-semibold sm:text-lg">Please pick it up at the counter</p>
+            <p className="mt-2 text-sm font-medium tabular-nums">Ticket {number}</p>
+          </div>
+          <div className="mt-5 [&_table]:ms-0">
+            <TicketReceipt items={order.items} />
+          </div>
+          <div className="pickup-ticket-stub mt-auto pt-6">
+            <Button
+              type="button"
+              size="large"
+              aria-disabled={acknowledged}
+              className="w-full bg-[var(--paper-light-ink)] text-paper-ink hover:bg-paper-cream aria-disabled:cursor-default aria-disabled:hover:bg-[var(--paper-light-ink)]"
+              onClick={() => {
+                if (!acknowledged) setAcknowledged(true);
+              }}
+            >
+              {acknowledged ? "On my way" : "I’m coming"}
+            </Button>
+            <span role="status" className="sr-only">{acknowledged ? "Pickup acknowledged." : ""}</span>
+          </div>
+        </div>
+      </TicketShell>
+    );
+  }
 
   let instructionTitle = "Keep this ticket open";
   let instruction = "We'll buzz your phone when your order is ready.";
@@ -256,9 +293,6 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   } else if (connection === "connecting") {
     instructionTitle = "Checking your order";
     instruction = "Keep this ticket open while we check the pickup status.";
-  } else if (showAlert) {
-    instructionTitle = "Show this ticket at the pickup counter";
-    instruction = "Simulated pickup alert";
   } else if (order.status === "collected") {
     instructionTitle = "Order picked up";
     instruction = "This ticket has been marked collected.";
@@ -280,7 +314,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
         <span aria-hidden="true" className="rotate-180 justify-self-center font-display text-[clamp(2.5rem,13vw,3.75rem)] leading-none font-bold tabular-nums [writing-mode:vertical-rl]">
           {number}
         </span>
-        <div className="border-s border-current/20 ps-4" role={showAlert ? "alert" : undefined}>
+        <div className="border-s border-current/20 ps-4">
           <p className="text-base leading-snug font-semibold">{instructionTitle}</p>
           <p className="mt-1 text-sm leading-relaxed">{instruction}</p>
         </div>

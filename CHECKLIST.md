@@ -17,7 +17,7 @@
 - [x] Type checking passes.
 - [x] The production build exports the home, staff, and pickup ticket routes.
 - [x] The Matcha and Iced latte tickets update independently across browser sessions in the shared demo.
-- [x] A simulated alert appears automatically when the correct order is ready.
+- [x] The green ready screen appears automatically when the correct order is ready.
 - [x] Verify the hosted ticket relay from Waiting to Ready to Collected in two separate browsers.
 - [ ] Run the pickup check with a physical phone on the same Wi-Fi.
 - [x] Verify desktop and 375px mobile layouts, keyboard focus, and collected orders.
@@ -45,7 +45,7 @@
 - [x] Verify the smaller notepad uses a 128px image box on narrow phones and 144px on larger screens. Verify New order opens the form and the empty state returns after the last active order is collected.
 - [x] Verify collected rows show the ticket number, QR icon, and Details, with items, notes, and status available in the Details dialog.
 - [x] Verify the sort icon fits beside both tabs on narrow portrait screens and the text dropdown appears on landscape phones and tablets. Verify the menu fits, both choices work, and the selected sort survives rotation.
-- [x] Verify Notify marks an order ready and shows the pickup alert, and Collected moves it to Collected orders.
+- [x] Verify Notify shows the green ready ticket, I’m coming changes to On my way, and Collected moves the ticket to Collected orders.
 - [x] Verify the QR icon opens the pickup dialog and Notify and Collected have matching dimensions.
 - [x] Verify the Details button sits between the QR icon and Notify or Collected, opens Order details, and offers editing only for waiting orders.
 - [x] Verify both New order buttons and Add item are text-only, and staff can add items when creating an order or editing it from Details.
