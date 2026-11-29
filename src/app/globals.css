@@ -176,6 +176,10 @@
 
   .pickup-ticket-paper {
     --pickup-number-size: clamp(7.5rem, 42vw, 11rem);
+    --pickup-stub-size: 7.5rem;
+    --pickup-stub-padding: max(1.5rem, env(safe-area-inset-bottom));
+    --pickup-stub-height: calc(var(--pickup-stub-size) - 1.5rem + var(--pickup-stub-padding));
+    --pickup-transition-duration: 1.4s;
     min-height: min(43rem, calc(100svh - 6rem));
   }
 
@@ -188,14 +192,71 @@
   }
 
   .pickup-ticket-stub {
-    --pickup-stub-padding: max(1.5rem, env(safe-area-inset-bottom));
-    --pickup-stub-size: 7.5rem;
-    min-block-size: calc(var(--pickup-stub-size) - 1.5rem + var(--pickup-stub-padding));
+    min-block-size: var(--pickup-stub-height);
     padding-block-end: var(--pickup-stub-padding);
   }
 
+  .pickup-ticket-motion {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    pointer-events: none;
+    color: var(--paper-ink);
+  }
+
+  .pickup-ticket-motion-backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--paper-ink);
+    animation: pickup-green-reveal var(--pickup-transition-duration) ease-out both;
+  }
+
+  .pickup-ticket-lift {
+    --paper: var(--paper-pink);
+    position: relative;
+    transform-origin: 0 0;
+    background: var(--paper);
+    animation: pickup-lift var(--pickup-transition-duration) ease-in both;
+  }
+
+  .pickup-ticket-stub-fade {
+    position: relative;
+    background: var(--paper-pink);
+    animation: pickup-stub-fade var(--pickup-transition-duration) linear both;
+  }
+
+  .pickup-ticket-reveal {
+    animation: pickup-content-reveal var(--pickup-transition-duration) ease-out both;
+  }
+
+  @keyframes pickup-stub-fade {
+    0% { opacity: 1; }
+    12%, 100% { opacity: 0; }
+  }
+
+  @keyframes pickup-lift {
+    0%, 4% { transform: none; }
+    17%, 26% { transform: translateX(-17%) rotate(-4deg); }
+    56%, 100% { transform: translate(-32%, -125%) rotate(-12deg); }
+  }
+
+  @keyframes pickup-green-reveal {
+    0%, 4% { clip-path: inset(0); }
+    12%, 57% { clip-path: inset(0 0 var(--pickup-stub-height) 0); }
+    84%, 100% { clip-path: inset(0 0 100% 0); }
+  }
+
+  @keyframes pickup-content-reveal {
+    0%, 82% { opacity: 0; visibility: hidden; }
+    83% { opacity: 0; visibility: visible; }
+    100% { opacity: 1; visibility: visible; }
+  }
+
   @media (max-width: 22.499rem) {
-    .pickup-ticket-stub {
+    .pickup-ticket-paper {
       --pickup-stub-size: 8.75rem;
     }
   }

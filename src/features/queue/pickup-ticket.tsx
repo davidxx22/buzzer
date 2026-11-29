@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CoffeeShopLogo } from "@/components/brand-marks";
 import { Button } from "@/components/ui/button";
 import { isOrderId, isPickupOrder, ticketStatuses, type OrderItem, type PickupOrder, type TicketStatus } from "./model";
@@ -74,6 +74,32 @@ function TicketReceipt({ items }: { items: OrderItem[] }) {
         ))}
       </tbody>
     </table>
+  );
+}
+
+const waitingTitle = "Keep this ticket open";
+const waitingInstruction = "We'll buzz your phone when your order is ready.";
+
+function TicketNumber({ number }: { number: string }) {
+  return (
+    <h1 aria-label={`Your number ${number}`} className="mx-auto mt-7 grid w-fit max-w-full justify-items-center text-center sm:mt-9">
+      <span className="translate-y-5 font-display text-[1.75rem] leading-none font-semibold">Your number</span>
+      <span className="translate-y-2 scale-y-[1.6] font-display text-(length:--pickup-number-size) leading-[1.38] font-bold tabular-nums [overflow-wrap:anywhere]">{number}</span>
+    </h1>
+  );
+}
+
+function TicketStub({ number, title, instruction }: { number: string; title: string; instruction: string }) {
+  return (
+    <footer className="ticket-seam pickup-ticket-stub grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-4 px-6 pt-5 sm:px-8 sm:pt-6">
+      <span aria-hidden="true" className="rotate-180 justify-self-center font-display text-[clamp(2.5rem,13vw,3.75rem)] leading-none font-bold tabular-nums [writing-mode:vertical-rl]">
+        {number}
+      </span>
+      <div role="status" aria-atomic="true" className="border-s border-current/20 ps-4">
+        <p className="text-base leading-snug font-semibold">{title}</p>
+        <p className="mt-1 text-sm leading-relaxed">{instruction}</p>
+      </div>
+    </footer>
   );
 }
 
@@ -196,6 +222,19 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   scanId?: string;
 }) {
   const [acknowledged, setAcknowledged] = useState(false);
+  const [outgoingItems, setOutgoingItems] = useState<OrderItem[] | null>(null);
+  const liveStatus = connection === "live" ? order.status : null;
+  const previousTicket = useRef({ status: liveStatus, items: order.items });
+
+  useLayoutEffect(() => {
+    const previous = previousTicket.current;
+    previousTicket.current = { status: liveStatus, items: order.items };
+    if (liveStatus !== "ready") {
+      setOutgoingItems(null);
+    } else if (previous.status === "waiting" && !document.hidden && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      setOutgoingItems(previous.items);
+    }
+  }, [liveStatus, order.items]);
 
   useEffect(() => {
     if (!scanId || connection !== "live") return;
@@ -235,9 +274,10 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   const tone = connection === "live" ? order.status : "waiting";
   const ready = tone === "ready";
   const collected = tone === "collected";
+  const transitioning = ready && outgoingItems !== null;
 
-  let instructionTitle = "Keep this ticket open";
-  let instruction = "We'll buzz your phone when your order is ready.";
+  let instructionTitle = waitingTitle;
+  let instruction = waitingInstruction;
   if (connection === "snapshot" || connection === "unavailable") {
     instructionTitle = connection === "snapshot" ? "Ticket snapshot" : "Live updates unavailable";
     instruction = "Ask staff to show the QR again for live updates.";
@@ -254,51 +294,57 @@ function TicketDetails({ order, connection, liveId, scanId }: {
 
   return (
     <TicketShell tone={tone}>
-      <div className="pickup-ticket-content flex flex-1 flex-col px-6 sm:px-8">
-        <TicketHeader lightLogo={ready} />
-        {ready || collected ? (
-          <div className="pickup-ticket-message @container mt-7 flex flex-col items-center justify-center text-center sm:mt-9">
-            <h1 className="font-display text-[length:min(6.5rem,25cqi)] leading-[0.9] font-bold">
-              <span className="block">{ready ? "Your order" : "Order"}</span>{" "}
-              <span className="block">{ready ? "is ready." : "collected"}</span>
-            </h1>
-            <p className="mt-4 translate-y-1 text-base leading-snug font-semibold sm:text-lg">
-              {ready ? "Please pick it up at the counter" : "Thank you! Enjoy the food"}
-            </p>
+      <div className={`flex flex-1 flex-col ${transitioning ? "pickup-ticket-reveal" : ""}`}>
+        <div className="pickup-ticket-content flex flex-1 flex-col px-6 sm:px-8">
+          <TicketHeader lightLogo={ready} />
+          {ready || collected ? (
+            <div className="pickup-ticket-message @container mt-7 flex flex-col items-center justify-center text-center sm:mt-9">
+              <h1 className="font-display text-[length:min(6.5rem,25cqi)] leading-[0.9] font-bold">
+                <span className="block">{ready ? "Your order" : "Order"}</span>{" "}
+                <span className="block">{ready ? "is ready." : "collected"}</span>
+              </h1>
+              <p className="mt-4 translate-y-1 text-base leading-snug font-semibold sm:text-lg">
+                {ready ? "Please pick it up at the counter" : "Thank you! Enjoy the food"}
+              </p>
+            </div>
+          ) : (
+            <TicketNumber number={number} />
+          )}
+          <div className="flex flex-1 flex-col justify-center pt-3 pb-7">
+            <TicketReceipt items={order.items} />
           </div>
-        ) : (
-          <h1 aria-label={`Your number ${number}`} className="mx-auto mt-7 grid w-fit max-w-full justify-items-center text-center sm:mt-9">
-            <span className="translate-y-5 font-display text-[1.75rem] leading-none font-semibold">Your number</span>
-            <span className="translate-y-2 scale-y-[1.6] font-display text-(length:--pickup-number-size) leading-[1.38] font-bold tabular-nums [overflow-wrap:anywhere]">{number}</span>
-          </h1>
-        )}
-        <div className="flex flex-1 flex-col justify-center pt-3 pb-7">
-          <TicketReceipt items={order.items} />
         </div>
+        {ready && (
+          <div className="px-6 pb-5 sm:px-8 sm:pb-6">
+            <Button
+              type="button"
+              size="large"
+              aria-disabled={acknowledged}
+              className="w-full bg-[var(--paper-light-ink)] text-paper-ink hover:bg-paper-cream aria-disabled:cursor-default aria-disabled:hover:bg-[var(--paper-light-ink)]"
+              onClick={() => setAcknowledged(true)}
+            >
+              {acknowledged ? "On my way" : "I’m coming"}
+            </Button>
+            <span role="status" className="sr-only">{acknowledged ? "Pickup acknowledged." : ""}</span>
+          </div>
+        )}
+        <TicketStub number={number} title={instructionTitle} instruction={instruction} />
       </div>
-      {ready && (
-        <div className="px-6 pb-5 sm:px-8 sm:pb-6">
-          <Button
-            type="button"
-            size="large"
-            aria-disabled={acknowledged}
-            className="w-full bg-[var(--paper-light-ink)] text-paper-ink hover:bg-paper-cream aria-disabled:cursor-default aria-disabled:hover:bg-[var(--paper-light-ink)]"
-            onClick={() => setAcknowledged(true)}
-          >
-            {acknowledged ? "On my way" : "I’m coming"}
-          </Button>
-          <span role="status" className="sr-only">{acknowledged ? "Pickup acknowledged." : ""}</span>
+      {transitioning && (
+        <div aria-hidden="true" inert className="pickup-ticket-motion">
+          <div className="pickup-ticket-motion-backdrop" onAnimationEnd={() => setOutgoingItems(null)} />
+          <div className="pickup-ticket-content pickup-ticket-lift ticket-edge flex flex-1 flex-col px-6 sm:px-8">
+            <TicketHeader />
+            <TicketNumber number={number} />
+            <div className="flex flex-1 flex-col justify-center pt-3 pb-7">
+              <TicketReceipt items={outgoingItems} />
+            </div>
+          </div>
+          <div className="pickup-ticket-stub-fade">
+            <TicketStub number={number} title={waitingTitle} instruction={waitingInstruction} />
+          </div>
         </div>
       )}
-      <footer className="ticket-seam pickup-ticket-stub grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-4 px-6 pt-5 sm:px-8 sm:pt-6">
-        <span aria-hidden="true" className="rotate-180 justify-self-center font-display text-[clamp(2.5rem,13vw,3.75rem)] leading-none font-bold tabular-nums [writing-mode:vertical-rl]">
-          {number}
-        </span>
-        <div role="status" aria-atomic="true" className="border-s border-current/20 ps-4">
-          <p className="text-base leading-snug font-semibold">{instructionTitle}</p>
-          <p className="mt-1 text-sm leading-relaxed">{instruction}</p>
-        </div>
-      </footer>
     </TicketShell>
   );
 }
