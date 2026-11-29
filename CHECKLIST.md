@@ -41,7 +41,7 @@
 - [x] Verify staff timers persist after refresh in both demo modes and disappear on collection.
 - [x] Verify elapsed waiting time updates every second and a new timer starts when staff mark the order ready.
 - [x] Verify the Ready for pickup and Waiting orders headings appear without horizontal lines.
-- [x] Verify active staff tickets show timers and notes, with item summaries available in Details, the QR dialog, and the customer ticket.
+- [x] Verify waiting and ready rows show timers and omit notes on desktop and mobile. Notes remain available in Order details and Pickup QR. Item summaries appear in Details, the QR dialog, and the customer ticket.
 - [x] Verify the smaller notepad uses a 128px image box on narrow phones and 144px on larger screens. Verify New order opens the form and the empty state returns after the last active order is collected.
 - [x] Verify collected rows show the ticket number, QR icon, and Details, with items, notes, and status available in the Details dialog.
 - [x] Verify the sort icon fits beside both tabs on narrow portrait screens and the text dropdown appears on landscape phones and tablets. Verify the menu fits, both choices work, and the selected sort survives rotation.

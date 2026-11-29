@@ -207,10 +207,7 @@ export function StaffQueue() {
                               <span className="font-display text-[2.5rem] leading-none font-semibold tabular-nums [overflow-wrap:anywhere] md:text-[2.75rem]">{number}</span>
                             </div>
                             {ticket.status !== "collected" && (
-                              <div className="flex min-w-0 justify-between gap-2 px-3 pt-3 md:gap-4 md:px-4 md:pb-3">
-                                <div className="min-w-0 self-center">
-                                  {ticket.notes && <p className="text-sm leading-5 whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">{ticket.notes}</p>}
-                                </div>
+                              <div className="flex min-w-0 justify-end px-3 pt-3 md:px-4 md:pb-3">
                                 <TicketTimer ticket={ticket} now={now} />
                               </div>
                             )}
