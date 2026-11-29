@@ -19,7 +19,13 @@ function TicketShell({ children, tone = "waiting" }: { children: ReactNode; tone
   );
 }
 
-function TicketHeader({ status }: { status?: string }) {
+const statusDotClasses: Record<TicketStatus, string> = {
+  waiting: "bg-[#a4161a]",
+  ready: "bg-[#052e16] ring-1 ring-[#daf5e6]",
+  collected: "bg-[#343139]",
+};
+
+function TicketHeader({ status, tone }: { status?: string; tone?: TicketStatus }) {
   return (
     <header className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2">
@@ -27,8 +33,9 @@ function TicketHeader({ status }: { status?: string }) {
         <p className="text-sm font-semibold">Cafe</p>
       </div>
       {status && (
-        <p role="status" aria-atomic="true" className="text-end text-xs font-semibold">
-          {status}
+        <p role="status" aria-atomic="true" className="flex items-center justify-end gap-1.5 text-end text-xs font-semibold">
+          {tone && <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${statusDotClasses[tone]}`} />}
+          <span>{status}</span>
         </p>
       )}
     </header>
@@ -260,7 +267,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   return (
     <TicketShell tone={connection === "live" ? order.status : "waiting"}>
       <div className="pickup-ticket-content flex flex-1 flex-col px-6 sm:px-8">
-        <TicketHeader status={headerStatus} />
+        <TicketHeader status={headerStatus} tone={connection === "connecting" ? undefined : order.status} />
         <h1 aria-label={`Your number ${number}`} className="mx-auto mt-7 grid w-fit max-w-full justify-items-center text-center sm:mt-9">
           <span className="translate-y-5 font-display text-[1.75rem] leading-none font-semibold">Your number</span>
           <span className="translate-y-2 scale-y-[1.6] font-display text-[clamp(7.5rem,42vw,11rem)] leading-[1.38] font-bold tabular-nums [overflow-wrap:anywhere]">{number}</span>
