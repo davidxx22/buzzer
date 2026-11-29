@@ -54,6 +54,7 @@
 - [x] Verify menu creation, editing, deletion, and optional image persistence after a refresh in a 375px browser viewport.
 - [x] Verify a multi-item menu order with notes, a live total, and saved prices after editing the catalog.
 - [x] Verify uploaded photos and the no-photo placeholder in the order picker, visible size prices, keyboard size selection, and switching products. Check the dialogs on desktop and at 375px.
+- [x] Verify that an eight-item order shows one editor at a time, pins the total and actions, and supports editing and removing compact rows on desktop and in portrait and landscape mobile layouts.
 - [x] Decode the menu order QR and verify the confirmation, Notify alert, and Collected in a separate browser session on the local demo.
 
 ## Later phases

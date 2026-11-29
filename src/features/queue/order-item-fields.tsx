@@ -9,25 +9,25 @@ export type OrderItemDraft = { key: number; choice: string; name: string; sizeId
 type OrderItemChange = Partial<Omit<OrderItemDraft, "key" | "saved">>;
 const fieldClass = "min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base";
 
-export function OrderItemFields({ field, index, product, products, item, onEdit, onRemove }: {
+export function OrderItemFields({ field, index, product, products, image, item, onEdit, onRemove, onDone }: {
   field: OrderItemDraft;
   index: number;
   product?: MenuProduct;
   products: MenuProduct[] | null;
+  image?: Blob;
   item?: OrderItem;
   onEdit: (change: OrderItemChange) => void;
   onRemove?: () => void;
+  onDone: () => void;
 }) {
   const [choosing, setChoosing] = useState(!field.choice);
   const sizeGroupName = useId();
   const controls = useRef<HTMLDivElement>(null);
   const nextFocus = useRef<"catalog" | "selection" | "change" | null>(null);
   const saved = field.saved;
-  const savedProduct = products?.find(({ id }) => id === saved?.menuPrice?.productId);
   const hasCatalog = Boolean(products?.length || saved);
   const showCatalog = choosing && hasCatalog;
   const showName = field.choice === "manual" || (!hasCatalog && products !== null);
-  const image = product?.image ?? (field.choice === "saved" ? savedProduct?.image : undefined);
   const title = product?.name ?? (field.choice === "saved" && saved ? orderItemLabel(saved) : "Custom item");
 
   useEffect(() => {
@@ -56,7 +56,7 @@ export function OrderItemFields({ field, index, product, products, item, onEdit,
   }
 
   return (
-    <div ref={controls} role="group" aria-label={`Item ${index + 1}`} className="space-y-3 rounded-xl border border-border p-3">
+    <div ref={controls} data-order-line={field.key} tabIndex={-1} role="group" aria-label={`Item ${index + 1}`} className="space-y-3 rounded-xl border border-border p-3">
       {showCatalog ? (
         <div className="space-y-2">
           <div className="flex min-h-8 items-center justify-between gap-2">
@@ -77,7 +77,7 @@ export function OrderItemFields({ field, index, product, products, item, onEdit,
                     className="grid h-full w-full cursor-pointer content-start gap-2 rounded-lg border border-border p-1 text-start transition-colors hover:bg-muted"
                     onClick={() => pick(entry.id, entry)}
                   >
-                    <ProductThumbnail image={entry.image} tile />
+                    <ProductThumbnail image={entry.image} size="tile" />
                     <span className="px-1 pb-1 text-sm leading-5 font-medium [overflow-wrap:anywhere]">{entry.name}</span>
                   </button>
                 </li>
@@ -145,17 +145,20 @@ export function OrderItemFields({ field, index, product, products, item, onEdit,
                 Quantity
                 <input data-quantity className={`${fieldClass} tabular-nums`} type="number" inputMode="numeric" required min={1} max={orderLimits.quantity} value={field.quantity} onChange={(event) => onEdit({ quantity: event.target.value })} />
               </label>
-              {item?.menuPrice && (
-                <div className="ms-auto grid min-h-11 content-center px-2 text-end text-sm">
-                  <span className="text-xs text-muted-foreground">Item total</span>
-                  <span className="font-semibold tabular-nums">{formatPrice(item.menuPrice.unitPriceMinor * item.quantity)}</span>
-                </div>
-              )}
-              {onRemove && (
-                <Button type="button" variant="ghost" className={`${item?.menuPrice ? "" : "ms-auto "}size-11 px-0`} aria-label={`Remove item ${index + 1}`} onClick={onRemove}>
-                  <Trash2 size={18} strokeWidth={1.5} aria-hidden="true" />
-                </Button>
-              )}
+              <div className="ms-auto flex items-center gap-1">
+                {item?.menuPrice && (
+                  <div className="me-1 text-end text-sm">
+                    <p className="text-xs text-muted-foreground">Item total</p>
+                    <p className="font-semibold tabular-nums">{formatPrice(item.menuPrice.unitPriceMinor * item.quantity)}</p>
+                  </div>
+                )}
+                {onRemove && (
+                  <Button type="button" variant="ghost" className="size-11 px-0" aria-label={`Remove item ${index + 1}`} onClick={onRemove}>
+                    <Trash2 size={18} strokeWidth={1.5} aria-hidden="true" />
+                  </Button>
+                )}
+                {item && <Button type="button" variant="outline" className="px-3" onClick={onDone}>Done</Button>}
+              </div>
             </div>
           )}
         </>

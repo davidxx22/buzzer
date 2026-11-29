@@ -269,7 +269,7 @@ export function StaffQueue() {
       )}
       {menuOpen && <MenuManager onClose={() => setMenuOpen(false)} />}
       {dialog && (
-        <Dialog title={dialogTitles[dialog.kind]} busy={isSaving} onDismiss={dismissOrderDialog} dialogRef={orderDialog}>
+        <Dialog title={dialogTitles[dialog.kind]} busy={isSaving} onDismiss={dismissOrderDialog} dialogRef={orderDialog} insetScroll={dialog.kind === "create" || dialog.kind === "edit"}>
           {(dialog.kind === "create" || dialog.kind === "edit") && (
             <OrderForm
               order={dialog.kind === "edit" ? dialog.order : undefined}
