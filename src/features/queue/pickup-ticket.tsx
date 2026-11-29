@@ -263,7 +263,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
         <TicketHeader status={headerStatus} />
         <h1 className="mx-auto mt-6 mb-10 grid w-fit max-w-full justify-items-center gap-1 text-center sm:mt-8">
           <span className="text-lg font-bold">No.</span>
-          <span className="font-display text-[clamp(7.5rem,42vw,11rem)] leading-[0.86] font-bold tabular-nums [overflow-wrap:anywhere]">{number}</span>
+          <span className="scale-y-150 font-display text-[clamp(7.5rem,42vw,11rem)] leading-[1.29] font-bold tabular-nums [overflow-wrap:anywhere]">{number}</span>
         </h1>
         <TicketReceipt items={order.items} />
       </div>

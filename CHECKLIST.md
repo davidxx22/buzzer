@@ -59,6 +59,7 @@
 - [x] Verify the mobile pickup receipt fills the viewport and shows the perforated status stub. Verify older links and unpriced items still display.
 - [x] Verify the pink waiting ticket shows a smaller cafe logo, bolder ticket number, and compact rows with size abbreviations in the middle and quantities on the right.
 - [x] Verify the logo blends into the pickup ticket, the main and stub numbers are larger, and the item rows sit lower with less space between them.
+- [x] Verify the main pickup number is 50% taller at the same width and the item list fits below it on mobile.
 
 ## Later phases
 
