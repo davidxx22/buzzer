@@ -35,9 +35,11 @@ Menu products and images are saved in the browser’s IndexedDB and survive a re
 
 ## Test on the hosted demo
 
-Open Buzzer Staff, create an order, scan its QR with a phone, and open the link. The staff dialog replaces the QR with a confirmation for three seconds, then closes. In the waiting ticket, tap **Enable buzz** and keep the ticket open and visible. When staff select **Notify** for that order, the ticket changes to green and attempts one short chime and vibration using the device's supported browser features. The Ready screen still appears when the browser blocks playback. Buzz is enabled for the open ticket and requires another tap after a reload. Web Push and SMS belong to a later phase. [Buzzer Staff](https://buzzerrr.vercel.app/staff/)
+Open Buzzer Staff, create an order, scan its QR with a phone, and open the link. The staff dialog replaces the QR with a confirmation for three seconds, then closes. Keep the ticket visible. When staff select **Notify** for that order, the ticket turns green and attempts a short chime and vibration every four seconds until the ticket receives **Collected**. Some browsers need a tap on the ticket to allow audio or vibration. The Ready screen still appears when playback is blocked or vibration is unavailable. [Buzzer Staff](https://buzzerrr.vercel.app/staff/)
 
-The staff **Open ticket** button previews the ticket and leaves the dialog open. Each new QR display checks for a ticket opening for five minutes. The pickup link remains usable after that check ends.
+The alert pauses when the ticket is hidden and can resume when the ticket is visible and the order is still Ready. Background and lock-screen notifications require Web Push and customer permission. The phone controls notification sound, vibration, and lock-screen behavior.
+
+The staff **Open ticket** button previews the ticket silently and leaves the dialog open. Each new QR display checks for a ticket opening for five minutes. The pickup link remains usable after that check ends.
 
 When an open ticket advances from Waiting to Ready or Ready to Collected, the outgoing paper lifts away and the next ticket rises into view. Reduced-motion settings show the next ticket immediately.
 
@@ -59,9 +61,10 @@ npm run demo:shared
 Use a private Wi-Fi network and fictional orders. Connect both devices to that network. Open the printed Wi-Fi address on the cashier device so the QR contains an address the phone can reach.
 
 1. In **Staff**, select **New order**. Create **#01** with one **Matcha coffee**, then **#02** with one **Iced latte**. Use **Add item** when an order includes more than one item.
-2. Select the QR icon for **#01**, scan it with the phone camera, and open the link. Check that the staff dialog shows the confirmation in place of the QR and then closes. The phone should show ticket **01** and **Matcha coffee** with **1** on the right. Tap **Enable buzz** and keep the ticket visible.
+2. Select the QR icon for **#01**, scan it with the phone camera, and open the link. Check that the staff dialog shows the confirmation in place of the QR and then closes. The phone should show ticket **01** and **Matcha coffee** with **1** on the right. Tap anywhere on the ticket once if the browser needs a gesture to allow sound, and keep it visible.
 3. Select **Notify** for **#02** first. The matcha ticket stays pink and keeps its waiting message.
-4. Select **Notify** for **#01**. Check that the phone chimes or vibrates once where supported. The green ticket shows **Your order is ready.** and **Please pick it up at the counter**. The tear-off stub shows **01** and asks the customer to show this ticket at the pickup counter. Select **Collected** in the staff queue after pickup. The ticket moves to **Collected orders**. The customer sees **Order collected** and **Thank you! Enjoy the food**, with **Pickup complete** and **See you next time!** in the tear-off stub.
+4. Select **Notify** for **#01**. Check that the phone chimes or vibrates repeatedly where supported. The green ticket shows **Your order is ready.** and **Please pick it up at the counter**. The tear-off stub shows **01** and asks the customer to show this ticket at the pickup counter.
+5. Select **Collected** in the staff queue after pickup. The ticket moves to **Collected orders**. The alert stops when the customer ticket receives the update. The customer sees **Order collected** and **Thank you! Enjoy the food**, with **Pickup complete** and **See you next time!** in the tear-off stub.
 
 The shared demo saves orders in `.buzzer/orders.json` between restarts. Pickup numbers start at **#01** for a fresh queue.
 

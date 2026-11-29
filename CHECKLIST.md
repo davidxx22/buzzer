@@ -64,12 +64,12 @@
 - [x] Verify the Ready headline fits on two centered lines at 320px and 375px. The order details sit above the numbered stub and its pickup instructions.
 - [x] Verify the Collected headline and subheadline match Ready typography at 320px and 375px. The numbered stub shows Pickup complete and See you next time!
 - [x] Verify the same tear-off motion plays once for each live transition from Waiting to Ready and Ready to Collected. Verify reduced-motion settings and direct links show the ticket immediately.
-- [x] Verify Enable buzz plays one chime and requests vibration in the customer browser after Notify. Verify the visual Ready ticket works with buzz off or unsupported.
-- [ ] Verify the chime and vibration on a physical phone.
+- [x] Verify in Chrome that the customer QR ticket has no alert button, the matching Notify starts repeated chimes and vibration requests, and the staff preview stays quiet. Verify the alert pauses while hidden, resumes if still Ready, and stops at Collected. Verify the Ready and Collected screens work without the alert APIs.
+- [ ] Verify repeated chimes and vibration on a physical phone.
 
 ## Later phases
 
 - [ ] Define the backend API contract with the backend developer before integration.
 - [ ] Define the shared catalog, authoritative pricing, and future POS integration with the backend developer.
 - [ ] Connect a hosted shared database and add staff authentication.
-- [ ] Evaluate background alert delivery.
+- [ ] Evaluate permission-based Web Push for background and lock-screen notifications.

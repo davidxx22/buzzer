@@ -20,12 +20,11 @@ function TicketShell({ children, tone = "waiting" }: { children: ReactNode; tone
   );
 }
 
-function TicketHeader({ lightLogo, children }: { lightLogo?: boolean; children?: ReactNode }) {
+function TicketHeader({ lightLogo }: { lightLogo?: boolean }) {
   return (
     <header className="flex items-center gap-2">
       <div className="shrink-0"><CoffeeShopLogo compact light={lightLogo} /></div>
       <p className="text-sm font-semibold">Cafe</p>
-      {children && <div className="ms-auto flex h-9 items-center">{children}</div>}
     </header>
   );
 }
@@ -79,9 +78,7 @@ function TicketReceipt({ items }: { items: OrderItem[] }) {
 }
 
 const waitingTitle = "Keep this ticket open";
-const waitingInstruction = "Enable buzz for a pickup alert.";
-const enabledInstruction = "Keep this ticket visible for your pickup alert.";
-const unavailableInstruction = "This ticket will update when your order is ready.";
+const waitingInstruction = "Your phone can buzz here when your order is ready.";
 const readyTitle = "Your order is ready";
 const readyInstruction = "Show this ticket at the pickup counter.";
 
@@ -242,7 +239,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
 }) {
   const [outgoingTicket, setOutgoingTicket] = useState<{ status: "waiting" | "ready"; items: OrderItem[] } | null>(null);
   const liveStatus = connection === "live" ? order.status : null;
-  const { state: buzzState, enable: enableBuzz } = usePickupBuzz(liveStatus);
+  usePickupBuzz(scanId ? liveStatus : null);
   const previousTicket = useRef({ status: liveStatus, items: order.items });
 
   useLayoutEffect(() => {
@@ -299,10 +296,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   const ready = tone === "ready";
   const collected = tone === "collected";
   const outgoingReady = outgoingTicket?.status === "ready";
-  const canEnableBuzz = buzzState === "off" || buzzState === "enabling";
-  const waitingMessage = buzzState === "enabled" ? enabledInstruction
-    : buzzState === "unavailable" ? unavailableInstruction : waitingInstruction;
-
+  const waitingMessage = scanId ? waitingInstruction : "This ticket will update when your order is ready.";
   let instructionTitle = waitingTitle;
   let instruction = waitingMessage;
   if (connection === "snapshot" || connection === "unavailable") {
@@ -323,18 +317,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
     <TicketShell tone={tone}>
       <div className={`flex flex-1 flex-col ${outgoingTicket ? "pickup-ticket-reveal" : ""}`}>
         <div className="pickup-ticket-content flex flex-1 flex-col px-6 sm:px-8">
-          <TicketHeader lightLogo={ready}>
-            {liveStatus === "waiting" && canEnableBuzz && (
-              <button
-                type="button"
-                className="min-h-11 cursor-pointer text-sm font-semibold underline underline-offset-4 focus-visible:outline-paper-ink"
-                disabled={buzzState === "enabling"}
-                onClick={() => void enableBuzz()}
-              >
-                {buzzState === "enabling" ? "Enabling buzz…" : "Enable buzz"}
-              </button>
-            )}
-          </TicketHeader>
+          <TicketHeader lightLogo={ready} />
           {ready || collected ? (
             <TicketMessage collected={collected} />
           ) : (

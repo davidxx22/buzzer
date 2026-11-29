@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { TicketStatus } from "./model";
+
+const buzzIntervalMs = 4000;
 
 function playChime(audio: AudioContext) {
   const start = audio.currentTime;
@@ -16,18 +18,20 @@ function playChime(audio: AudioContext) {
   gain.gain.linearRampToValueAtTime(0.12, start + 0.23);
   gain.gain.linearRampToValueAtTime(0, start + 0.43);
   tone.connect(gain).connect(audio.destination);
-  tone.onended = () => {
+  function silence() {
+    if (!tone.onended) return;
+    tone.onended = null;
     tone.disconnect();
     gain.disconnect();
-  };
+  }
+  tone.onended = silence;
   tone.start(start);
   tone.stop(start + 0.44);
+  return silence;
 }
 
 export function usePickupBuzz(status: TicketStatus | null) {
-  const [state, setState] = useState<"off" | "enabling" | "enabled" | "unavailable">("off");
   const audio = useRef<AudioContext | null>(null);
-  const played = useRef(false);
 
   useEffect(() => () => {
     const context = audio.current;
@@ -35,53 +39,72 @@ export function usePickupBuzz(status: TicketStatus | null) {
     if (context) void context.close().catch(() => {});
   }, []);
 
-  async function enable() {
-    setState("enabling");
-    const canVibrate = typeof navigator.vibrate === "function";
-
-    try {
-      if (typeof window.AudioContext === "function") {
-        const context = audio.current ?? new AudioContext();
-        audio.current = context;
-        // Resume inside the tap so the browser can authorize the later chime.
-        const resumed = context.resume();
-        if (!canVibrate) await resumed;
-        else void resumed.catch(() => {});
-      } else if (!canVibrate) {
-        setState("unavailable");
-        return;
-      }
-      setState("enabled");
-    } catch {
-      setState(canVibrate ? "enabled" : "unavailable");
-    }
-  }
-
   useEffect(() => {
-    if (status !== "ready" || state !== "enabled" || played.current) return;
-    let active = true;
+    if (status !== "waiting" && status !== "ready") return;
+    let interval: number | undefined;
+    let silence: (() => void) | undefined;
+    let vibrated = false;
 
-    async function notify() {
-      if (document.hidden || played.current) return;
-      played.current = true;
-      navigator.vibrate?.([150, 85, 150]);
-      const context = audio.current;
-      if (!context) return;
+    function resumeAudio() {
+      if (typeof window.AudioContext !== "function") return;
       try {
-        if (context.state !== "running") await context.resume();
-        if (active && !document.hidden && context.state === "running") playChime(context);
+        const context = audio.current ??= new AudioContext();
+        if (context.state !== "running") void context.resume().catch(() => {});
       } catch {
         // The visual Ready ticket still works when device playback is blocked.
       }
     }
 
-    void notify();
-    document.addEventListener("visibilitychange", notify);
-    return () => {
-      active = false;
-      document.removeEventListener("visibilitychange", notify);
-    };
-  }, [state, status]);
+    function handleInteraction(event: Event) {
+      // An ordinary tap can unlock playback without a separate alert control.
+      if (event.isTrusted && !document.hidden) resumeAudio();
+    }
 
-  return { state, enable };
+    function pulse() {
+      if (document.hidden) return;
+      if (navigator.userActivation?.hasBeenActive !== false) {
+        vibrated = navigator.vibrate?.([150, 85, 150]) || vibrated;
+      }
+      const context = audio.current;
+      if (context?.state === "running") {
+        silence?.();
+        silence = playChime(context);
+      }
+    }
+
+    function start(immediately: boolean) {
+      if (status !== "ready" || document.hidden || interval !== undefined) return;
+      resumeAudio();
+      if (immediately) pulse();
+      interval = window.setInterval(pulse, buzzIntervalMs);
+    }
+
+    function stop() {
+      window.clearInterval(interval);
+      interval = undefined;
+      silence?.();
+      silence = undefined;
+      if (vibrated) navigator.vibrate?.(0);
+      vibrated = false;
+    }
+
+    function handleVisibility() {
+      if (document.hidden) stop();
+      // Give the pickup status check a chance to refresh before the next alert.
+      else start(false);
+    }
+
+    start(true);
+    document.addEventListener("click", handleInteraction);
+    document.addEventListener("keydown", handleInteraction);
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("pagehide", stop);
+    return () => {
+      stop();
+      document.removeEventListener("click", handleInteraction);
+      document.removeEventListener("keydown", handleInteraction);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("pagehide", stop);
+    };
+  }, [status]);
 }
