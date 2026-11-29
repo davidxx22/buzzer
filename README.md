@@ -35,7 +35,7 @@ Menu products and images are saved in the browser’s IndexedDB and survive a re
 
 ## Test on the hosted demo
 
-Open [Buzzer Staff](https://buzzerrr.vercel.app/staff/), create an order, scan its QR with a phone, and open the link. The staff dialog replaces the QR with a confirmation for three seconds, then closes. Keep the ticket open while staff select **Notify** when the order is ready and **Collected** after pickup. The phone updates automatically to the green ready screen. **I’m coming** changes the button to **On my way** on that ticket. Device alerts belong to a later phase.
+Open Buzzer Staff, create an order, scan its QR with a phone, and open the link. The staff dialog replaces the QR with a confirmation for three seconds, then closes. Keep the ticket open while staff select **Notify** when the order is ready and **Collected** after pickup. The ticket changes color and updates the message in the lower stub. Device alerts belong to a later phase. [Buzzer Staff](https://buzzerrr.vercel.app/staff/)
 
 The staff **Open ticket** button previews the ticket and leaves the dialog open. Each new QR display checks for a ticket opening for five minutes. The pickup link remains usable after that check ends.
 
@@ -57,9 +57,9 @@ npm run demo:shared
 Use a private Wi-Fi network and fictional orders. Connect both devices to that network. Open the printed Wi-Fi address on the cashier device so the QR contains an address the phone can reach.
 
 1. In **Staff**, select **New order**. Create **#01** with one **Matcha coffee**, then **#02** with one **Iced latte**. Use **Add item** when an order includes more than one item.
-2. Select the QR icon for **#01**, scan it with the phone camera, and open the link. Check that the staff dialog shows the confirmation in place of the QR and then closes. The phone should show ticket **01**, **Waiting**, and **Matcha coffee** with **1** on the right. Keep the ticket open for the pickup alert.
-3. Select **Notify** for **#02** first. The matcha ticket stays **Waiting**.
-4. Select **Notify** for **#01**. The phone shows **Your order is ready.** Tap **I’m coming** and verify the button changes to **On my way** while the order stays ready. Select **Collected** in the staff queue and confirm the ticket moves to **Collected orders**.
+2. Select the QR icon for **#01**, scan it with the phone camera, and open the link. Check that the staff dialog shows the confirmation in place of the QR and then closes. The phone should show ticket **01** and **Matcha coffee** with **1** on the right. The lower stub asks the customer to keep the ticket open.
+3. Select **Notify** for **#02** first. The matcha ticket stays pink and keeps its waiting message.
+4. Select **Notify** for **#01**. The lower stub shows **Your order is ready** and **Show this ticket at the pickup counter.** Select **Collected** in the staff queue. The ticket moves to **Collected orders** and the customer's stub shows **Order collected** and **Thank you! Enjoy your order.**
 
 The shared demo saves orders in `.buzzer/orders.json` between restarts. Pickup numbers start at **#01** for a fresh queue.
 
