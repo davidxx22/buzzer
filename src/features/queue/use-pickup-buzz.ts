@@ -45,15 +45,22 @@ function playPagerBuzz(audio: AudioContext) {
 export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, muted: boolean) {
   const audio = useRef<AudioContext | null>(null);
   const [permission, setPermission] = useState<"idle" | "enabling" | "enabled" | "unavailable">("idle");
+
   async function enableAlert() {
     if (!isQrTicket || status !== "waiting" || permission === "enabling" || permission === "enabled") return;
     const canVibrate = typeof navigator.vibrate === "function";
     setPermission("enabling");
 
     try {
-      if (typeof window.AudioContext === "function") {
-        // Resume inside the button's click so the browser can authorize later playback.
+      const AudioContext = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof window.AudioContext }).webkitAudioContext;
+      if (AudioContext) {
         const context = audio.current ??= new AudioContext();
+        // Start a silent source inside the tap so WebKit can authorize the later buzzer.
+        const unlock = context.createBufferSource();
+        unlock.buffer = context.createBuffer(1, 1, context.sampleRate);
+        unlock.connect(context.destination);
+        unlock.onended = () => unlock.disconnect();
+        unlock.start();
         if (context.state !== "running") {
           const resumed = context.resume();
           if (canVibrate) void resumed.catch(() => {});
@@ -81,12 +88,15 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, 
       stopSound = playPagerBuzz(context);
     }
 
-    function resumeAudio() {
+    async function resumeAudio() {
       const context = audio.current;
       if (!context) return;
       try {
-        if (context.state === "running") startSound();
-        else void context.resume().then(startSound).catch(() => {});
+        // Safari can leave Web Audio interrupted after a tab switch or screen lock.
+        if (context.state === "interrupted") await context.suspend();
+        if (!alerting || document.hidden) return;
+        if (context.state !== "running") await context.resume();
+        startSound();
       } catch {
         // The visual Ready ticket still works when device playback is blocked.
       }
@@ -104,14 +114,14 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, 
     function handleInteraction(event: Event) {
       // Resume directly from the touch gesture. Safari may skip a click on plain ticket text.
       if (!event.isTrusted || document.hidden) return;
-      resumeAudio();
+      void resumeAudio();
       startVibration();
     }
 
     function start() {
       if (document.hidden || alerting) return;
       alerting = true;
-      resumeAudio();
+      void resumeAudio();
       startVibration();
     }
 

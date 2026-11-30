@@ -41,6 +41,8 @@ The alert pauses when the ticket is hidden and can resume when the ticket is vis
 
 **Enable alert** turns on both sound and vibration where supported. Chrome on Android blocks webpage vibration in full **Silent** mode. To get vibration with the beeps muted, use **Vibrate** mode and turn down the phone’s media volume.
 
+On iPhone, open the QR ticket in Safari or Chrome, tap **Enable alert**, and keep the ticket visible with Silent mode off. iPhone browsers do not support direct webpage vibration. The ticket still changes to Ready if the device mutes audio.
+
 The staff **Open ticket** button previews the ticket silently and leaves the dialog open. Each new QR display checks for a ticket opening for five minutes. The pickup link remains usable after that check ends.
 
 When an open ticket advances from Waiting to Ready or Ready to Collected, the outgoing paper lifts away and the next ticket rises into view. Reduced-motion settings show the next ticket immediately.
