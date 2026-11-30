@@ -256,8 +256,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   const [outgoingTicket, setOutgoingTicket] = useState<{ status: "waiting" | "ready"; items: OrderItem[] } | null>(null);
   const [onMyWay, setOnMyWay] = useState(false);
   const liveStatus = connection === "live" ? order.status : null;
-  const { permission, enableAlert, canVibrate, vibrationOnly, setVibrationOnly } =
-    usePickupBuzz(liveStatus, Boolean(scanId), onMyWay);
+  const { permission, enableAlert } = usePickupBuzz(liveStatus, Boolean(scanId), onMyWay);
   const previousTicket = useRef({ status: liveStatus, items: order.items });
 
   useLayoutEffect(() => {
@@ -315,32 +314,11 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   const collected = tone === "collected";
   const outgoingReady = outgoingTicket?.status === "ready";
   let waitingMessage = scanId ? waitingInstruction : "This ticket will update when your order is ready.";
-  if (permission === "enabled") {
-    waitingMessage = vibrationOnly ? "Set your phone to Vibrate to feel the pickup alert." : "We’ll buzz when your order is ready.";
-  }
+  if (permission === "enabled") waitingMessage = "We’ll buzz when your order is ready.";
   if (permission === "unavailable") waitingMessage = "Your browser couldn’t enable the alert. This ticket will still update.";
 
   const alertButton = (
     <TicketAction confirmation={permission === "enabled" ? "Alert enabled" : undefined}>
-      {canVibrate && (
-        <fieldset aria-label="Alert mode" className="flex flex-wrap justify-center gap-x-4" disabled={permission === "enabling"}>
-          {[
-            { label: "Sound + vibration", vibrateOnly: false },
-            { label: "Vibration only", vibrateOnly: true },
-          ].map(({ label, vibrateOnly }) => (
-            <label key={label} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name="pickup-alert-mode"
-                className="size-4 accent-paper-ink"
-                checked={vibrationOnly === vibrateOnly}
-                onChange={() => setVibrationOnly(vibrateOnly)}
-              />
-              {label}
-            </label>
-          ))}
-        </fieldset>
-      )}
       <Button
         type="button"
         size="large"
