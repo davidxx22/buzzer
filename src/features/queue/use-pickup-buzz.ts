@@ -45,11 +45,20 @@ function playPagerBuzz(audio: AudioContext) {
 export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, muted: boolean) {
   const audio = useRef<AudioContext | null>(null);
   const [permission, setPermission] = useState<"idle" | "enabling" | "enabled" | "unavailable">("idle");
+  const [canVibrate, setCanVibrate] = useState(false);
+  const [vibrationOnly, setVibrationOnly] = useState(false);
+
+  useEffect(() => {
+    setCanVibrate(typeof navigator.vibrate === "function");
+  }, []);
 
   async function enableAlert() {
     if (!isQrTicket || status !== "waiting" || permission === "enabling" || permission === "enabled") return;
+    if (vibrationOnly && canVibrate) {
+      setPermission("enabled");
+      return;
+    }
     setPermission("enabling");
-    const canVibrate = typeof navigator.vibrate === "function";
 
     try {
       if (typeof window.AudioContext === "function") {
@@ -83,6 +92,7 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, 
     }
 
     function resumeAudio() {
+      if (vibrationOnly) return;
       const context = audio.current;
       if (!context) return;
       try {
@@ -148,7 +158,7 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, 
       document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("pagehide", stop);
     };
-  }, [isQrTicket, muted, permission, status]);
+  }, [isQrTicket, muted, permission, status, vibrationOnly]);
 
   useEffect(() => () => {
     const context = audio.current;
@@ -156,5 +166,5 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, 
     if (context) void context.close().catch(() => {});
   }, []);
 
-  return { permission, enableAlert };
+  return { permission, enableAlert, canVibrate, vibrationOnly, setVibrationOnly };
 }
