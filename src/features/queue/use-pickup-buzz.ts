@@ -8,36 +8,37 @@ const vibrationRefreshMs = 3500;
 const returnToTicketDelayMs = 2500;
 
 function playPagerBuzz(audio: AudioContext) {
-  const start = audio.currentTime;
-  const tone = audio.createOscillator();
-  const wobble = audio.createOscillator();
-  const pitchRange = audio.createGain();
+  const { sampleRate } = audio;
+  const pattern = audio.createBuffer(1, Math.round(0.62 * sampleRate), sampleRate);
+  const samples = pattern.getChannelData(0);
+  const beepLength = Math.round(0.09 * sampleRate);
+  const fadeLength = Math.round(0.005 * sampleRate);
+  const radiansPerSample = 2 * Math.PI * 950 / sampleRate;
+
+  for (const offset of [0, 0.13, 0.26]) {
+    const firstSample = Math.round(offset * sampleRate);
+    for (let i = 0; i < beepLength; i++) {
+      const envelope = Math.min(1, i / fadeLength, (beepLength - 1 - i) / fadeLength);
+      const phase = i * radiansPerSample;
+      samples[firstSample + i] = 0.08 * envelope * (Math.sin(phase) + 0.18 * Math.sin(2 * phase));
+    }
+  }
+
+  const buzzer = audio.createBufferSource();
   const volume = audio.createGain();
-
-  tone.type = "triangle";
-  tone.frequency.value = 740;
-  wobble.frequency.value = 8;
-  pitchRange.gain.value = 85;
-  volume.gain.setValueAtTime(0, start);
-  volume.gain.linearRampToValueAtTime(0.08, start + 0.015);
-  wobble.connect(pitchRange).connect(tone.frequency);
-  tone.connect(volume).connect(audio.destination);
-
-  tone.onended = () => {
-    wobble.disconnect();
-    pitchRange.disconnect();
-    tone.disconnect();
+  buzzer.buffer = pattern;
+  buzzer.loop = true;
+  buzzer.connect(volume).connect(audio.destination);
+  buzzer.onended = () => {
+    buzzer.disconnect();
     volume.disconnect();
   };
-  wobble.start(start);
-  tone.start(start);
+  buzzer.start();
 
   return () => {
     const end = audio.currentTime;
-    volume.gain.cancelScheduledValues(end);
     volume.gain.setTargetAtTime(0, end, 0.005);
-    wobble.stop(end + 0.025);
-    tone.stop(end + 0.025);
+    buzzer.stop(end + 0.025);
   };
 }
 

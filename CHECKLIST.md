@@ -65,10 +65,10 @@
 - [x] Verify the Collected headline and subheadline match Ready typography at 320px and 375px. The subheadline reads Thank you! Enjoy your order. The numbered stub shows Pickup complete and See you next time!
 - [x] Verify the same tear-off motion plays once for each live transition from Waiting to Ready and Ready to Collected. Verify reduced-motion settings and direct links show the ticket immediately.
 - [x] Verify Enable alert spans the waiting QR ticket above the tear-off line at 320px, 375px, and 414px. Verify a touchscreen tap prepares audio and replaces the button with plain Alert enabled text.
-- [x] Verify in Chrome that the matching Notify starts continuous audio and refreshes vibration requests on an enabled ticket. Verify the alert pauses while hidden, resumes if still Ready, and stops at Collected. Verify the staff preview stays quiet and the Ready and Collected screens work with the alert off or unsupported.
+- [x] Verify in Chrome that the matching Notify starts a repeating three-beep pattern with a short pause between groups and refreshes vibration requests on an enabled ticket. Verify the alert pauses while hidden, resumes if still Ready, and stops at Collected. Verify the staff preview stays quiet and the Ready and Collected screens work with the alert off or unsupported.
 - [x] Verify I’m coming sits above the Ready ticket tear-off line at 320px, 375px, and 414px. Tapping it replaces the button with plain On my way text, silences that ticket even after returning to it, and keeps the order Ready for staff. Verify Collected still silences another open ticket for the same order.
 - [x] Verify Alert enabled and On my way match the pickup-counter instruction’s font size, weight, and line height.
-- [ ] Verify the continuous buzzer and supported vibration on physical phones.
+- [ ] Verify the repeating beeps and supported vibration on physical phones.
 
 ## Later phases
 
