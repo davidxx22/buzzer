@@ -1,7 +1,8 @@
 // @ts-check
 import { createHash } from "node:crypto";
-import { getCache } from "@vercel/functions";
+import { getCache, waitUntil } from "@vercel/functions";
 import { isOrderId, isTicketStatus, isVersionedOrderItems, pickupItems, qrConfirmationTtl, ticketStatuses } from "../src/features/queue/ticket-rules.mjs";
+import { getPushConfig, registerPickupPush, sendPickupPush } from "../src/features/queue/pickup-push.mjs";
 
 const ttl = 12 * 60 * 60;
 const headers = { "Cache-Control": "no-store" };
@@ -16,6 +17,9 @@ export default {
     try {
       if (request.method === "GET") {
         const params = new URL(request.url).searchParams;
+        if (params.get("push") === "1") {
+          return Response.json({ publicKey: getPushConfig()?.publicKey ?? null }, { headers });
+        }
         const id = params.get("id");
         const orderId = params.get("order");
         if (!isOrderId(id) || !isOrderId(orderId)) return new Response(null, { status: 400, headers });
@@ -41,6 +45,14 @@ export default {
         const body = await request.json().catch(() => null);
         const orderId = body?.orderId;
         const scanId = body?.scanId;
+        if (body?.action === "subscribe-pickup") {
+          const liveId = body.liveId;
+          if (!isOrderId(orderId) || !isOrderId(liveId)) return new Response(null, { status: 400, headers });
+          const origin = request.headers.get("Origin");
+          if (origin !== new URL(request.url).origin) return new Response(null, { status: 403, headers });
+          const status = await registerPickupPush(cache, `${orderId}:${liveId}`, scanId, body.preview, body.subscription, ttl);
+          return new Response(null, { status, headers });
+        }
         if (body?.action === "qr-opened") {
           const id = body.liveId;
           if (!isOrderId(orderId) || !isOrderId(id) || !isOrderId(scanId)) {
@@ -66,6 +78,9 @@ export default {
 
         const id = createHash("sha256").update(`${secret}:${orderId}`).digest("hex").slice(0, 32);
         const key = `${orderId}:${id}`;
+        const pushConfig = getPushConfig();
+        const sendPush = pushConfig && status === "ready" && body.notify === true &&
+          await cache.get(`${key}:ready`) !== true;
         if (orderItems) {
           const previous = await cache.get(`${key}:items`);
           if (!isVersionedOrderItems(previous) || orderItems.revision >= previous.revision) {
@@ -74,6 +89,9 @@ export default {
         }
         await cache.set(`${key}:${status}`, true, { ttl });
         if (scanId) await cache.set(`${key}:qr:${scanId}:pending`, true, { ttl: qrConfirmationTtl });
+        if (pushConfig && scanId && status === "waiting") await cache.set(`${key}:qr:${scanId}:push`, true, { ttl });
+        if (pushConfig && sendPush) waitUntil(sendPickupPush(cache, orderId, id, pushConfig));
+        if (status === "collected" && pushConfig) await cache.delete(`${key}:push`).catch(() => {});
         return Response.json({ id }, { headers });
       }
 

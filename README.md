@@ -37,11 +37,22 @@ Menu products and images are saved in the browser’s IndexedDB and survive a re
 
 Open Buzzer Staff, create an order, scan its QR with a phone, and open the link. The staff dialog replaces the QR with a confirmation for three seconds, then closes. Select **Enable alert** above the tear-off line on the waiting ticket. Once it reads **Alert enabled**, keep the ticket visible. When staff select **Notify** for that order, the ticket turns green and starts a repeating three-beep alert and vibration where supported. The hosted demo checks for updates every 2.5 seconds while visible. Tap **I’m coming** on the Ready ticket to silence the alert and replace the button with **On my way**. The ticket stays Ready until staff select **Collected**. [Buzzer Staff](https://buzzerrr.vercel.app/staff/)
 
-The alert pauses when the ticket is hidden and can resume when the ticket is visible, the order is still Ready, and the customer has yet to tap **I’m coming**. The acknowledgement applies only to that open ticket. Background and lock-screen notifications require Web Push and customer permission. The phone controls notification sound, vibration, and lock-screen behavior.
+The in-page alert pauses when the ticket is hidden and can resume when the ticket is visible, the order is still Ready, and the customer has yet to tap **I’m coming**. The acknowledgement applies only to that open ticket.
 
 **Enable alert** turns on both sound and vibration where supported. Chrome on Android blocks webpage vibration in full **Silent** mode. To get vibration with the beeps muted, use **Vibrate** mode and turn down the phone’s media volume.
 
 On iPhone, tap **Enable alert** and keep the QR ticket visible. In browsers that support audio sessions, the Ready beeps use media volume and can play with the Silent switch on. Other iPhone browsers may need Silent mode off. iPhone browsers do not support direct webpage vibration. The ticket still changes to Ready if the device mutes audio.
+
+### iPhone pickup notifications on Vercel
+
+Apple Web Push has no per-notification fee or paid Apple Developer Program requirement. The personal, non-commercial demo can run within the Vercel Hobby limits. The demo uses Vercel’s temporary cache for one opted-in iPhone per order. A subscription expires after 12 hours or is removed when the order notification is attempted or the order is collected.
+
+1. In a local terminal, run `npx web-push generate-vapid-keys` once. In the Vercel project’s environment variables, save the resulting public and private keys as `BUZZER_PUSH_PUBLIC_KEY` and `BUZZER_PUSH_PRIVATE_KEY`. Set `BUZZER_PUSH_CONTACT` to a valid `mailto:` address for the operator. Keep the private key out of Git and redeploy for the settings to take effect.
+2. On iOS 16.4 or later, create a new waiting order and open its QR on iPhone. Expand **Get iPhone pickup notifications** and copy the pickup link. In Safari, use **Share → Add to Home Screen** and leave **Open as Web App** on if shown.
+3. Open Buzzer from the Home Screen and paste the copied pickup link if prompted. Tap **Enable pickup notifications** on the waiting ticket and allow the system prompt. The separate **Enable alert** button prepares the in-page buzzer.
+4. Lock the phone and select **Notify** in the staff queue. Check for one **Your order is ready** notification. Tapping it opens the corresponding ticket. iOS controls whether it vibrates, including in Silent mode. Check **Settings → Sounds & Haptics → Haptics → Play in Silent Mode** and the current Focus settings.
+
+The Web Push alert does not repeat. **Collected** stops the in-page buzzer and clears any unsent subscription. An already delivered notification may stay in Notification Center. The local Wi-Fi demo uses the in-page alert.
 
 The staff **Open ticket** button previews the ticket silently and leaves the dialog open. Each new QR display checks for a ticket opening for five minutes. The pickup link remains usable after that check ends.
 

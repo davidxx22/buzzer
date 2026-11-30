@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { CoffeeShopLogo } from "@/components/brand-marks";
 import { Button } from "@/components/ui/button";
 import { isOrderId, isPickupOrder, ticketStatuses, type OrderItem, type PickupOrder, type TicketStatus } from "./model";
+import { OpenPickupLink, PickupNotifications } from "./pickup-notifications";
 import { QueueError } from "./queue-feedback";
 import { readTicketSnapshot } from "./ticket-link";
 import { readTicketStatus, reportPickupTicketOpened } from "./ticket-status";
@@ -158,9 +159,23 @@ function TicketUnavailable() {
   );
 }
 
+function PickupLinkEntry() {
+  return (
+    <TicketShell>
+      <div className="pickup-ticket-content px-6 pb-6 sm:px-8">
+        <TicketHeader />
+        <h1 className="mt-6 font-display text-4xl leading-none font-semibold">Open your pickup ticket</h1>
+        <p className="mt-3 leading-6">Paste the link from your order’s QR code.</p>
+        <OpenPickupLink />
+      </div>
+    </TicketShell>
+  );
+}
+
 export function PickupTicket() {
   const params = useSearchParams();
   const id = params.get("order");
+  if (id === null && !params.size) return <PickupLinkEntry />;
   if (!isOrderId(id)) return <TicketUnavailable />;
 
   const liveId = params.get("live");
@@ -256,7 +271,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   const [outgoingTicket, setOutgoingTicket] = useState<{ status: "waiting" | "ready"; items: OrderItem[] } | null>(null);
   const [onMyWay, setOnMyWay] = useState(false);
   const liveStatus = connection === "live" ? order.status : null;
-  const { permission, enableAlert, canPlayInSilentMode } = usePickupBuzz(liveStatus, Boolean(scanId), onMyWay);
+  const { permission, enableAlert } = usePickupBuzz(liveStatus, Boolean(scanId), onMyWay);
   const previousTicket = useRef({ status: liveStatus, items: order.items });
 
   useLayoutEffect(() => {
@@ -316,9 +331,6 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   let waitingMessage = scanId ? waitingInstruction : "This ticket will update when your order is ready.";
   if (permission === "enabled") waitingMessage = "We’ll buzz when your order is ready.";
   if (permission === "unavailable") waitingMessage = "Your browser couldn’t enable the alert. This ticket will still update.";
-  if (scanId && canPlayInSilentMode && permission !== "unavailable") {
-    waitingMessage = "The pickup alert uses media volume and can play in Silent mode.";
-  }
 
   const alertButton = (
     <TicketAction confirmation={permission === "enabled" ? "Alert enabled" : undefined}>
@@ -372,6 +384,9 @@ function TicketDetails({ order, connection, liveId, scanId }: {
             <TicketReceipt items={order.items} />
           </div>
         </div>
+        {liveId && scanId && liveStatus === "waiting" && (
+          <PickupNotifications key={scanId} orderId={order.id} liveId={liveId} scanId={scanId} />
+        )}
         {scanId && liveStatus === "waiting" && alertButton}
         {scanId && liveStatus === "ready" && readyAction}
         <TicketStub number={number} title={instructionTitle} instruction={instruction} />

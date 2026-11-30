@@ -1,0 +1,14 @@
+{
+  "id": "/ticket/",
+  "name": "Buzzer Pickup",
+  "short_name": "Buzzer",
+  "start_url": "/ticket/",
+  "scope": "/ticket/",
+  "display": "standalone",
+  "background_color": "#f5f5f4",
+  "theme_color": "#f5f5f4",
+  "icons": [
+    { "src": "/buzzer-icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/business-logo.png", "sizes": "1200x1200", "type": "image/png" }
+  ]
+}

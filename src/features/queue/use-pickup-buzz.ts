@@ -64,11 +64,6 @@ function playPagerBuzz(audio: AudioContext) {
 export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, muted: boolean) {
   const audio = useRef<AudioContext | null>(null);
   const [permission, setPermission] = useState<"idle" | "enabling" | "enabled" | "unavailable">("idle");
-  const [canPlayInSilentMode, setCanPlayInSilentMode] = useState(false);
-
-  useEffect(() => {
-    setCanPlayInSilentMode(Boolean(getIPhoneAudioSession()));
-  }, []);
 
   async function enableAlert() {
     if (!isQrTicket || status !== "waiting" || permission === "enabling" || permission === "enabled") return;
@@ -200,5 +195,5 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, 
     if (context) void context.close().catch(() => {});
   }, []);
 
-  return { permission, enableAlert, canPlayInSilentMode };
+  return { permission, enableAlert };
 }

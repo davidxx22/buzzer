@@ -87,7 +87,7 @@ export function updateTicketStatus(id: string, status: TicketStatus) {
     if (!updated) return false;
 
     const secret = localStorage.getItem(sharingKey(id));
-    if (secret) await publishTicketStatus(id, secret, status, { order: isPickupOrder(updated) ? updated : undefined });
+    if (secret) await publishTicketStatus(id, secret, status, { order: isPickupOrder(updated) ? updated : undefined, notify: status === "ready" });
     saveQueue(tickets.map((entry) => (entry.id === id ? updated : entry)));
     return true;
   });

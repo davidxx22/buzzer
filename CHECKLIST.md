@@ -72,6 +72,8 @@
 - [x] Verify in Chrome that the enable tap starts a silent audio source and the beeps work with prefixed Web Audio and no vibration API.
 - [x] Verify with a simulated iPhone audio session that audio switches to media playback only during the Ready beeps and restores the previous session type on I’m coming or Collected.
 - [ ] Verify the audible QR pickup flow in Safari on a physical iPhone with the Silent switch on, including returning to the ticket after switching apps.
+- [x] Verify the hosted Web Push demo flow with simulated Apple delivery, from Home Screen ticket entry and notification opt-in through Notify, Collected, and notification click routing.
+- [ ] Configure VAPID keys on Vercel and verify Web Push and Silent-mode vibration on a physical iPhone.
 - [ ] Verify the repeating beeps and supported vibration on physical phones.
 
 ## Later phases
@@ -79,4 +81,3 @@
 - [ ] Define the backend API contract with the backend developer before integration.
 - [ ] Define the shared catalog, authoritative pricing, and future POS integration with the backend developer.
 - [ ] Connect a hosted shared database and add staff authentication.
-- [ ] Evaluate permission-based Web Push for background and lock-screen notifications.

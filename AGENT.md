@@ -1,6 +1,6 @@
 # Working on Buzzer
 
-Buzzer is a restaurant queue and order pickup demo. Use fictional orders. The Vercel demo keeps orders in the cashier’s browser and shares live ticket statuses through a temporary cache. The Wi-Fi demo uses a local shared service. Production backend integration, staff authentication, Web Push, and SMS belong to later phases.
+Buzzer is a restaurant queue and order pickup demo. Use fictional orders. The Vercel demo keeps orders in the cashier’s browser and shares live ticket statuses through a temporary cache. It can send opt-in iPhone Web Push using the same cache. The Wi-Fi demo uses a local shared service. Production backend integration, staff authentication, and SMS belong to later phases.
 
 ## Folder conventions
 
@@ -10,6 +10,7 @@ Buzzer is a restaurant queue and order pickup demo. Use fictional orders. The Ve
 - `src/features/queue` contains the staff and pickup ticket screens, typed model, and order store client. Keep order validation and status transitions in the typed model so the browser store and shared service use the same rules.
 - `scripts/shared-demo.mjs` serves the static export and persists fictional orders on one Wi-Fi demo host.
 - `api/ticket-status.mjs` publishes and reads temporary ticket statuses for the hosted demo.
+- `pickup-push.mjs` sends a single Apple Web Push notification per order. Store subscriptions temporarily and keep the private VAPID key server-side. The pickup worker handles notification display and opens the matching ticket.
 
 ## Queue behavior
 

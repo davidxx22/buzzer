@@ -29,16 +29,31 @@ export async function publishTicketStatus(orderId: string, secret: string, statu
   allowPreview?: boolean;
   scanId?: string;
   order?: PickupOrder;
+  notify?: boolean;
 } = {}) {
-  const { allowPreview, scanId, order } = options;
+  const { allowPreview, scanId, order, notify } = options;
   const orderItems = order ? { revision: order.revision ?? 0, items: pickupItems(order.items) } : undefined;
-  const response = await postTicketRequest({ orderId, status, scanId, orderItems }, secret);
+  const response = await postTicketRequest({ orderId, status, scanId, orderItems, notify }, secret);
   if (response.status === 404 && allowPreview) return null;
   if (!response.ok) throw new Error("The live ticket status couldn’t be saved.");
 
   const { id } = await response.json();
   if (!isOrderId(id)) throw new Error("The live ticket link is invalid.");
   return id;
+}
+
+export async function readPickupPushKey() {
+  const response = await fetch(`${ticketStatusEndpoint}?push=1`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+  if (!response.ok) return null;
+  const { publicKey } = await response.json();
+  return typeof publicKey === "string" && /^[\w-]{87}$/.test(publicKey) ? publicKey : null;
+}
+
+export async function subscribePickupPush(orderId: string, liveId: string, scanId: string, preview: string, subscription: PushSubscription) {
+  const response = await postTicketRequest({ action: "subscribe-pickup", orderId, liveId, scanId, preview, subscription });
+  if (response.status === 409) throw new Error("This pickup ticket is no longer accepting notification sign-ups.");
+  if (response.status === 404) throw new Error("Ask staff to show a fresh QR for this order and try again.");
+  if (!response.ok) throw new Error("Couldn’t enable pickup notifications. Please try again.");
 }
 
 export async function prepareSharedPickupQr(orderId: string, scanId: string) {
