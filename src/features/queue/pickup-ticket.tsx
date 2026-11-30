@@ -92,7 +92,7 @@ function TicketMessage({ collected = false }: { collected?: boolean }) {
         <span className="block">{collected ? "collected" : "is ready."}</span>
       </h1>
       <p className="mt-4 translate-y-1 text-base leading-snug font-semibold sm:text-lg">
-        {collected ? "Thank you! Enjoy the food" : "Please pick it up at the counter"}
+        {collected ? "Thank you! Enjoy your order" : "Please pick it up at the counter"}
       </p>
     </div>
   );

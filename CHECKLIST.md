@@ -62,7 +62,7 @@
 - [x] Verify the taller pickup number has an 8px downward offset beneath the semibold, condensed Your number label. The item list sits slightly lower and the tear-off stub shows just the digits.
 - [x] Verify Caramel Machiatto fits on one line at 320px.
 - [x] Verify the Ready headline fits on two centered lines at 320px and 375px. The order details sit above the numbered stub and its pickup instructions.
-- [x] Verify the Collected headline and subheadline match Ready typography at 320px and 375px. The numbered stub shows Pickup complete and See you next time!
+- [x] Verify the Collected headline and subheadline match Ready typography at 320px and 375px. The subheadline reads Thank you! Enjoy your order. The numbered stub shows Pickup complete and See you next time!
 - [x] Verify the same tear-off motion plays once for each live transition from Waiting to Ready and Ready to Collected. Verify reduced-motion settings and direct links show the ticket immediately.
 - [x] Verify Enable alert spans the waiting QR ticket above the tear-off line at 320px, 375px, and 414px. Verify a touchscreen tap prepares audio and changes the label to Alert enabled.
 - [x] Verify in Chrome that the matching Notify starts continuous audio and refreshes vibration requests on an enabled ticket. Verify the alert pauses while hidden, resumes if still Ready, and stops at Collected. Verify the staff preview stays quiet and the Ready and Collected screens work with the alert off or unsupported.

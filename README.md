@@ -65,7 +65,7 @@ Use a private Wi-Fi network and fictional orders. Connect both devices to that n
 3. Select **Notify** for **#02** first. The matcha ticket stays pink and keeps its waiting message.
 4. Select **Notify** for **#01**. Check that the continuous buzzer starts as soon as the ticket turns green. Check for vibration where supported. The ticket shows **Your order is ready.** and **Please pick it up at the counter**. The tear-off stub shows **01** and asks the customer to show this ticket at the pickup counter.
 5. Tap **I’m coming** on the customer ticket. The alert stops and plain **On my way** text appears in place of the button. Check that staff can still see the order under **Ready for pickup**.
-6. Select **Collected** in the staff queue after pickup. The ticket moves to **Collected orders**, and any alert that is still running stops. The customer sees **Order collected** and **Thank you! Enjoy the food**, with **Pickup complete** and **See you next time!** in the tear-off stub.
+6. Select **Collected** in the staff queue after pickup. The ticket moves to **Collected orders**, and any alert that is still running stops. The customer sees **Order collected** and **Thank you! Enjoy your order**, with **Pickup complete** and **See you next time!** in the tear-off stub.
 
 The shared demo saves orders in `.buzzer/orders.json` between restarts. Pickup numbers start at **#01** for a fresh queue.
 
