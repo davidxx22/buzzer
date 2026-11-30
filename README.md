@@ -39,7 +39,7 @@ Open Buzzer Staff, create an order, scan its QR with a phone, and open the link.
 
 The alert pauses when the ticket is hidden and can resume when the ticket is visible, the order is still Ready, and the customer has yet to tap **I’m coming**. The acknowledgement applies only to that open ticket. Background and lock-screen notifications require Web Push and customer permission. The phone controls notification sound, vibration, and lock-screen behavior.
 
-On Android browsers that support webpage vibration, select **Vibration only** before tapping **Enable alert** to skip the beeps. Set the phone to **Vibrate** and keep the ticket visible. Chrome blocks webpage vibration in full Silent mode.
+On Android browsers that support webpage vibration, **Sound + vibration** is selected by default. Choose **Vibration only** before tapping **Enable alert** to skip the beeps. Keep the ticket visible. Android’s **Vibrate** mode can deliver haptics, while Chrome blocks webpage vibration in full **Silent** mode.
 
 The staff **Open ticket** button previews the ticket silently and leaves the dialog open. Each new QR display checks for a ticket opening for five minutes. The pickup link remains usable after that check ends.
 

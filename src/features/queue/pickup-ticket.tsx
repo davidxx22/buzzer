@@ -323,16 +323,23 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   const alertButton = (
     <TicketAction confirmation={permission === "enabled" ? "Alert enabled" : undefined}>
       {canVibrate && (
-        <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            className="size-4 accent-paper-ink"
-            checked={vibrationOnly}
-            disabled={permission === "enabling"}
-            onChange={(event) => setVibrationOnly(event.target.checked)}
-          />
-          Vibration only
-        </label>
+        <fieldset aria-label="Alert mode" className="flex flex-wrap justify-center gap-x-4" disabled={permission === "enabling"}>
+          {[
+            { label: "Sound + vibration", vibrateOnly: false },
+            { label: "Vibration only", vibrateOnly: true },
+          ].map(({ label, vibrateOnly }) => (
+            <label key={label} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+              <input
+                type="radio"
+                name="pickup-alert-mode"
+                className="size-4 accent-paper-ink"
+                checked={vibrationOnly === vibrateOnly}
+                onChange={() => setVibrationOnly(vibrateOnly)}
+              />
+              {label}
+            </label>
+          ))}
+        </fieldset>
       )}
       <Button
         type="button"
