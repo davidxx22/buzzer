@@ -330,7 +330,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   const outgoingReady = outgoingTicket?.status === "ready";
   let waitingMessage = scanId ? waitingInstruction : "This ticket will update when your order is ready.";
   if (permission === "enabled") waitingMessage = "We’ll buzz when your order is ready.";
-  if (permission === "unavailable") waitingMessage = "Your browser couldn’t enable the alert. This ticket will still update.";
+  if (permission === "unavailable") waitingMessage = "Couldn’t start the buzzer. Try again or keep this ticket open for updates.";
 
   const alertButton = (
     <TicketAction confirmation={permission === "enabled" ? "Alert enabled" : undefined}>

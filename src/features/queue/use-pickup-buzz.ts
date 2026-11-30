@@ -6,6 +6,22 @@ import type { TicketStatus } from "./model";
 const vibrationDurationMs = 4000;
 const vibrationRefreshMs = 3500;
 const returnToTicketDelayMs = 2500;
+const audioEnableTimeoutMs = 1200;
+
+async function waitForAudio(audio: AudioContext, resumed: Promise<void>) {
+  let timeout: number | undefined;
+  try {
+    const started = await Promise.race([
+      resumed.then(() => audio.state === "running"),
+      new Promise<boolean>((resolve) => {
+        timeout = window.setTimeout(() => resolve(audio.state === "running"), audioEnableTimeoutMs);
+      }),
+    ]);
+    if (!started) throw new Error("Audio did not start.");
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
 
 function getIPhoneAudioSession() {
   if (!navigator.userAgent.includes("iPhone")) return undefined;
@@ -83,12 +99,16 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, 
         if (context.state !== "running") {
           const resumed = context.resume();
           if (canVibrate) void resumed.catch(() => {});
-          else await resumed;
+          else await waitForAudio(context, resumed);
         }
         setPermission("enabled");
         return;
       }
     } catch {
+      // Discard a stalled context so the next tap can try a fresh one.
+      const context = audio.current;
+      audio.current = null;
+      if (context) void context.close().catch(() => {});
       // Vibration can still work when the browser cannot prepare audio.
     }
     setPermission(canVibrate ? "enabled" : "unavailable");
