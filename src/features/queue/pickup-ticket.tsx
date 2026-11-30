@@ -82,6 +82,7 @@ const waitingTitle = "Keep this ticket open";
 const waitingInstruction = "Enable the alert to hear the buzzer when your order is ready.";
 const readyTitle = "Your order is ready";
 const readyInstruction = "Show this ticket at the pickup counter.";
+const pickupButtonClass = "w-full bg-[var(--paper-light-ink)] text-paper-ink hover:bg-paper-cream";
 
 function TicketMessage({ collected = false }: { collected?: boolean }) {
   return (
@@ -239,8 +240,9 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   scanId?: string;
 }) {
   const [outgoingTicket, setOutgoingTicket] = useState<{ status: "waiting" | "ready"; items: OrderItem[] } | null>(null);
+  const [onMyWay, setOnMyWay] = useState(false);
   const liveStatus = connection === "live" ? order.status : null;
-  const { permission, enableAlert } = usePickupBuzz(liveStatus, Boolean(scanId));
+  const { permission, enableAlert } = usePickupBuzz(liveStatus, Boolean(scanId), onMyWay);
   const previousTicket = useRef({ status: liveStatus, items: order.items });
 
   useLayoutEffect(() => {
@@ -307,11 +309,24 @@ function TicketDetails({ order, connection, liveId, scanId }: {
         type="button"
         size="large"
         aria-disabled={permission === "enabling" || permission === "enabled"}
-        className="w-full bg-[var(--paper-light-ink)] text-paper-ink hover:bg-paper-cream aria-disabled:cursor-default aria-disabled:hover:bg-[var(--paper-light-ink)]"
+        className={`${pickupButtonClass} aria-disabled:cursor-default aria-disabled:hover:bg-[var(--paper-light-ink)]`}
         onClick={() => void enableAlert()}
       >
         {permission === "enabled" ? "Alert enabled" : permission === "enabling" ? "Enabling alert…" : "Enable alert"}
       </Button>
+    </div>
+  );
+
+  const readyAction = (
+    <div className="px-6 pb-5 sm:px-8 sm:pb-6">
+      {!onMyWay && (
+        <Button type="button" size="large" className={pickupButtonClass} onClick={() => setOnMyWay(true)}>
+          I’m coming
+        </Button>
+      )}
+      <div role="status">
+        {onMyWay && <p className="flex min-h-12 items-center justify-center text-center text-base font-semibold">On my way</p>}
+      </div>
     </div>
   );
 
@@ -346,6 +361,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
           </div>
         </div>
         {scanId && liveStatus === "waiting" && alertButton}
+        {scanId && liveStatus === "ready" && readyAction}
         <TicketStub number={number} title={instructionTitle} instruction={instruction} />
       </div>
       {outgoingTicket && (
@@ -359,7 +375,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
                 <TicketReceipt items={outgoingTicket.items} />
               </div>
             </div>
-            {scanId && !outgoingReady && alertButton}
+            {scanId && (outgoingReady ? readyAction : alertButton)}
           </div>
           <div className="pickup-ticket-stub-fade">
             <TicketStub number={number} title={outgoingReady ? readyTitle : waitingTitle} instruction={outgoingReady ? readyInstruction : waitingMessage} />

@@ -41,7 +41,7 @@ function playPagerBuzz(audio: AudioContext) {
   };
 }
 
-export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean) {
+export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, muted: boolean) {
   const audio = useRef<AudioContext | null>(null);
   const [permission, setPermission] = useState<"idle" | "enabling" | "enabled" | "unavailable">("idle");
 
@@ -69,7 +69,7 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean) 
   }
 
   useEffect(() => {
-    if (!isQrTicket || permission !== "enabled" || status !== "ready") return;
+    if (!isQrTicket || permission !== "enabled" || status !== "ready" || muted) return;
     let alerting = false;
     let returnTimer: number | undefined;
     let vibrationTimer: number | undefined;
@@ -147,7 +147,7 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean) 
       document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("pagehide", stop);
     };
-  }, [isQrTicket, permission, status]);
+  }, [isQrTicket, muted, permission, status]);
 
   useEffect(() => () => {
     const context = audio.current;
