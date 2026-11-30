@@ -8,13 +8,13 @@ const vibrationRefreshMs = 3500;
 const returnToTicketDelayMs = 2500;
 const audioEnableTimeoutMs = 1200;
 
-async function waitForAudio(audio: AudioContext, resumed: Promise<void>) {
+async function waitForAudio(resumed: Promise<void>, isRunning?: () => boolean) {
   let timeout: number | undefined;
   try {
     const started = await Promise.race([
-      resumed.then(() => audio.state === "running"),
+      resumed.then(() => isRunning?.() ?? true),
       new Promise<boolean>((resolve) => {
-        timeout = window.setTimeout(() => resolve(audio.state === "running"), audioEnableTimeoutMs);
+        timeout = window.setTimeout(() => resolve(isRunning?.() ?? false), audioEnableTimeoutMs);
       }),
     ]);
     if (!started) throw new Error("Audio did not start.");
@@ -23,13 +23,9 @@ async function waitForAudio(audio: AudioContext, resumed: Promise<void>) {
   }
 }
 
-function getIPhoneAudioSession() {
-  if (!navigator.userAgent.includes("iPhone")) return undefined;
-  return (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
-}
-
 function beginMediaPlayback() {
-  const session = getIPhoneAudioSession();
+  if (!navigator.userAgent.includes("iPhone")) return;
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
   if (!session || session.type === "playback") return;
   const previousType = session.type;
   try {
@@ -42,10 +38,9 @@ function beginMediaPlayback() {
   };
 }
 
-function playPagerBuzz(audio: AudioContext) {
-  const { sampleRate } = audio;
-  const pattern = audio.createBuffer(1, Math.round(0.62 * sampleRate), sampleRate);
-  const samples = pattern.getChannelData(0);
+const pagerDuration = 0.62;
+
+function fillPagerSamples(samples: Float32Array, sampleRate: number) {
   const beepLength = Math.round(0.09 * sampleRate);
   const fadeLength = Math.round(0.005 * sampleRate);
   const radiansPerSample = 2 * Math.PI * 950 / sampleRate;
@@ -58,6 +53,41 @@ function playPagerBuzz(audio: AudioContext) {
       samples[firstSample + i] = 0.08 * envelope * (Math.sin(phase) + 0.18 * Math.sin(2 * phase));
     }
   }
+}
+
+function wavMediaUrl(samples: Float32Array, sampleRate: number) {
+  const buffer = new ArrayBuffer(44 + 2 * samples.length);
+  const wav = new DataView(buffer);
+
+  // PCM WAV header for a single channel of 16-bit samples.
+  wav.setUint32(0, 0x52494646); // RIFF
+  wav.setUint32(4, wav.byteLength - 8, true);
+  wav.setUint32(8, 0x57415645); // WAVE
+  wav.setUint32(12, 0x666d7420); // fmt
+  wav.setUint32(16, 16, true);
+  wav.setUint16(20, 1, true);
+  wav.setUint16(22, 1, true);
+  wav.setUint32(24, sampleRate, true);
+  wav.setUint32(28, 2 * sampleRate, true);
+  wav.setUint16(32, 2, true);
+  wav.setUint16(34, 16, true);
+  wav.setUint32(36, 0x64617461); // data
+  wav.setUint32(40, 2 * samples.length, true);
+  samples.forEach((sample, index) => wav.setInt16(44 + 2 * index, Math.round(sample * 32767), true));
+  return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+}
+
+function pagerMediaUrl() {
+  const sampleRate = 16000;
+  const samples = new Float32Array(Math.round(pagerDuration * sampleRate));
+  fillPagerSamples(samples, sampleRate);
+  return wavMediaUrl(samples, sampleRate);
+}
+
+function playPagerBuzz(audio: AudioContext) {
+  const { sampleRate } = audio;
+  const pattern = audio.createBuffer(1, Math.round(pagerDuration * sampleRate), sampleRate);
+  fillPagerSamples(pattern.getChannelData(0), sampleRate);
 
   const buzzer = audio.createBufferSource();
   const volume = audio.createGain();
@@ -79,6 +109,8 @@ function playPagerBuzz(audio: AudioContext) {
 
 export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, muted: boolean) {
   const audio = useRef<AudioContext | null>(null);
+  const media = useRef<HTMLAudioElement | null>(null);
+  const mediaUrl = useRef<string | null>(null);
   const [permission, setPermission] = useState<"idle" | "enabling" | "enabled" | "unavailable">("idle");
 
   async function enableAlert() {
@@ -87,6 +119,22 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, 
     setPermission("enabling");
 
     try {
+      if (navigator.userAgent.includes("iPhone")) {
+        // Start the same media element from the tap, using a silent clip to keep Waiting quiet.
+        const silentUrl = wavMediaUrl(new Float32Array(1600), 16000);
+        const player = media.current = new Audio(silentUrl);
+        try {
+          await waitForAudio(player.play());
+        } finally {
+          player.pause();
+          URL.revokeObjectURL(silentUrl);
+        }
+        if (media.current !== player) return;
+        player.src = mediaUrl.current ??= pagerMediaUrl();
+        player.loop = true;
+        setPermission("enabled");
+        return;
+      }
       const AudioContext = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof window.AudioContext }).webkitAudioContext;
       if (AudioContext) {
         const context = audio.current ??= new AudioContext();
@@ -99,13 +147,14 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, 
         if (context.state !== "running") {
           const resumed = context.resume();
           if (canVibrate) void resumed.catch(() => {});
-          else await waitForAudio(context, resumed);
+          else await waitForAudio(resumed, () => context.state === "running");
         }
         setPermission("enabled");
         return;
       }
     } catch {
       // Discard a stalled context so the next tap can try a fresh one.
+      media.current = null;
       const context = audio.current;
       audio.current = null;
       if (context) void context.close().catch(() => {});
@@ -137,6 +186,25 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, 
     }
 
     async function resumeAudio() {
+      const player = media.current;
+      if (player) {
+        if (!alerting || document.hidden || stopSound) return;
+        const pause = () => {
+          player.pause();
+          player.currentTime = 0;
+        };
+        stopSound = pause;
+        restoreAudioSession = beginMediaPlayback();
+        try {
+          await player.play();
+        } catch {
+          if (stopSound !== pause) return;
+          stopSound = undefined;
+          restoreAudioSession?.();
+          restoreAudioSession = undefined;
+        }
+        return;
+      }
       const context = audio.current;
       if (!context) return;
       try {
@@ -210,6 +278,10 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, 
   }, [isQrTicket, muted, permission, status]);
 
   useEffect(() => () => {
+    media.current?.pause();
+    media.current = null;
+    if (mediaUrl.current) URL.revokeObjectURL(mediaUrl.current);
+    mediaUrl.current = null;
     const context = audio.current;
     audio.current = null;
     if (context) void context.close().catch(() => {});
