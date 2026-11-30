@@ -83,6 +83,7 @@ const waitingInstruction = "Enable the alert to hear the buzzer when your order 
 const readyTitle = "Your order is ready";
 const readyInstruction = "Show this ticket at the pickup counter.";
 const pickupButtonClass = "w-full bg-[var(--paper-light-ink)] text-paper-ink hover:bg-paper-cream";
+const pickupInstructionClass = "text-sm leading-relaxed";
 
 function TicketMessage({ collected = false }: { collected?: boolean }) {
   return (
@@ -115,9 +116,22 @@ function TicketStub({ number, title, instruction }: { number: string; title: str
       </span>
       <div role="status" aria-atomic="true" className="border-s border-current/20 ps-4">
         <p className="text-base leading-snug font-semibold">{title}</p>
-        <p className="mt-1 text-sm leading-relaxed">{instruction}</p>
+        <p className={`mt-1 ${pickupInstructionClass}`}>{instruction}</p>
       </div>
     </footer>
+  );
+}
+
+function TicketAction({ children, confirmation }: { children: ReactNode; confirmation?: string }) {
+  return (
+    <div className="px-6 pb-5 sm:px-8 sm:pb-6">
+      {!confirmation && children}
+      <div role="status">
+        {confirmation && (
+          <p className={`flex min-h-12 items-center justify-center text-center ${pickupInstructionClass}`}>{confirmation}</p>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -304,30 +318,25 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   if (permission === "unavailable") waitingMessage = "Your browser couldn’t enable the alert. This ticket will still update.";
 
   const alertButton = (
-    <div className="px-6 pb-5 sm:px-8 sm:pb-6">
+    <TicketAction confirmation={permission === "enabled" ? "Alert enabled" : undefined}>
       <Button
         type="button"
         size="large"
-        aria-disabled={permission === "enabling" || permission === "enabled"}
+        aria-disabled={permission === "enabling"}
         className={`${pickupButtonClass} aria-disabled:cursor-default aria-disabled:hover:bg-[var(--paper-light-ink)]`}
         onClick={() => void enableAlert()}
       >
-        {permission === "enabled" ? "Alert enabled" : permission === "enabling" ? "Enabling alert…" : "Enable alert"}
+        {permission === "enabling" ? "Enabling alert…" : "Enable alert"}
       </Button>
-    </div>
+    </TicketAction>
   );
 
   const readyAction = (
-    <div className="px-6 pb-5 sm:px-8 sm:pb-6">
-      {!onMyWay && (
-        <Button type="button" size="large" className={pickupButtonClass} onClick={() => setOnMyWay(true)}>
-          I’m coming
-        </Button>
-      )}
-      <div role="status">
-        {onMyWay && <p className="flex min-h-12 items-center justify-center text-center text-base font-semibold">On my way</p>}
-      </div>
-    </div>
+    <TicketAction confirmation={onMyWay ? "On my way" : undefined}>
+      <Button type="button" size="large" className={pickupButtonClass} onClick={() => setOnMyWay(true)}>
+        I’m coming
+      </Button>
+    </TicketAction>
   );
 
   let instructionTitle = waitingTitle;

@@ -61,7 +61,7 @@ npm run demo:shared
 Use a private Wi-Fi network and fictional orders. Connect both devices to that network. Open the printed Wi-Fi address on the cashier device so the QR contains an address the phone can reach.
 
 1. In **Staff**, select **New order**. Create **#01** with one **Matcha coffee**, then **#02** with one **Iced latte**. Use **Add item** when an order includes more than one item.
-2. Select the QR icon for **#01**, scan it with the phone camera, and open the link. Check that the staff dialog shows the confirmation in place of the QR and then closes. The phone should show ticket **01** and **Matcha coffee** with **1** on the right. Select **Enable alert**, check for **Alert enabled**, and keep the ticket visible.
+2. Select the QR icon for **#01**, scan it with the phone camera, and open the link. Check that the staff dialog shows the confirmation in place of the QR and then closes. The phone should show ticket **01** and **Matcha coffee** with **1** on the right. Select **Enable alert**, check that the button becomes plain **Alert enabled** text, and keep the ticket visible.
 3. Select **Notify** for **#02** first. The matcha ticket stays pink and keeps its waiting message.
 4. Select **Notify** for **#01**. Check that the continuous buzzer starts as soon as the ticket turns green. Check for vibration where supported. The ticket shows **Your order is ready.** and **Please pick it up at the counter**. The tear-off stub shows **01** and asks the customer to show this ticket at the pickup counter.
 5. Tap **I’m coming** on the customer ticket. The alert stops and plain **On my way** text appears in place of the button. Check that staff can still see the order under **Ready for pickup**.
