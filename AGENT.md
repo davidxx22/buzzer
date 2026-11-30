@@ -17,6 +17,7 @@ Buzzer is a restaurant queue and order pickup demo. Use fictional orders. The Ve
 - The Wi-Fi demo serves statuses from shared storage. The hosted demo publishes the status when staff show a QR and before saving each later status change.
 - Preserve keyboard access to queue actions and accessible announcements. Customer tickets share a scalloped background and a numbered tear-off stub that announces live updates. Enable alert on a waiting QR ticket prepares sound or vibration. The enabled buzzer starts as soon as the visible ticket receives Ready and repeats three quick beeps until the customer selects I’m coming, the ticket receives Collected, or the ticket is hidden. I’m coming silences only the open ticket and leaves order status under staff control.
 - Use a single Enable alert action for both sound and supported vibration. Prepare Web Audio during that tap for Safari compatibility. The phone’s sound mode and browser settings govern whether vibration reaches the device.
+- On iPhone browsers with Audio Session support, use media playback only during the enabled Ready alert. Restore the previous session type when the alert stops.
 - Keep the menu and its photos in browser storage. Save a name, size, and price snapshot on each menu order line so later catalog edits leave existing tickets intact. Customer pickup tickets display item names, size abbreviations, and quantities.
 
 ## Verify and resume

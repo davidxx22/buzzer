@@ -7,6 +7,25 @@ const vibrationDurationMs = 4000;
 const vibrationRefreshMs = 3500;
 const returnToTicketDelayMs = 2500;
 
+function getIPhoneAudioSession() {
+  if (!navigator.userAgent.includes("iPhone")) return undefined;
+  return (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+}
+
+function beginMediaPlayback() {
+  const session = getIPhoneAudioSession();
+  if (!session || session.type === "playback") return;
+  const previousType = session.type;
+  try {
+    session.type = "playback";
+  } catch {
+    return;
+  }
+  return () => {
+    if (session.type === "playback") session.type = previousType;
+  };
+}
+
 function playPagerBuzz(audio: AudioContext) {
   const { sampleRate } = audio;
   const pattern = audio.createBuffer(1, Math.round(0.62 * sampleRate), sampleRate);
@@ -45,6 +64,11 @@ function playPagerBuzz(audio: AudioContext) {
 export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, muted: boolean) {
   const audio = useRef<AudioContext | null>(null);
   const [permission, setPermission] = useState<"idle" | "enabling" | "enabled" | "unavailable">("idle");
+  const [canPlayInSilentMode, setCanPlayInSilentMode] = useState(false);
+
+  useEffect(() => {
+    setCanPlayInSilentMode(Boolean(getIPhoneAudioSession()));
+  }, []);
 
   async function enableAlert() {
     if (!isQrTicket || status !== "waiting" || permission === "enabling" || permission === "enabled") return;
@@ -81,11 +105,20 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, 
     let returnTimer: number | undefined;
     let vibrationTimer: number | undefined;
     let stopSound: (() => void) | undefined;
+    let restoreAudioSession: (() => void) | undefined;
 
     function startSound() {
       const context = audio.current;
       if (!alerting || document.hidden || stopSound || context?.state !== "running") return;
-      stopSound = playPagerBuzz(context);
+      restoreAudioSession = beginMediaPlayback();
+      try {
+        stopSound = playPagerBuzz(context);
+      } finally {
+        if (!stopSound) {
+          restoreAudioSession?.();
+          restoreAudioSession = undefined;
+        }
+      }
     }
 
     async function resumeAudio() {
@@ -135,6 +168,8 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, 
       }
       stopSound?.();
       stopSound = undefined;
+      restoreAudioSession?.();
+      restoreAudioSession = undefined;
     }
 
     function handleVisibility() {
@@ -165,5 +200,5 @@ export function usePickupBuzz(status: TicketStatus | null, isQrTicket: boolean, 
     if (context) void context.close().catch(() => {});
   }, []);
 
-  return { permission, enableAlert };
+  return { permission, enableAlert, canPlayInSilentMode };
 }

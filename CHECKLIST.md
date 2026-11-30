@@ -70,7 +70,8 @@
 - [x] Verify Alert enabled and On my way match the pickup-counter instruction’s font size, weight, and line height.
 - [x] Verify a single Enable alert button arms sound and supported vibration. Verify Notify starts both, and I’m coming and Collected stop both.
 - [x] Verify in Chrome that the enable tap starts a silent audio source and the beeps work with prefixed Web Audio and no vibration API.
-- [ ] Verify the audible QR pickup flow in Safari on a physical iPhone, including returning to the ticket after switching apps.
+- [x] Verify with a simulated iPhone audio session that audio switches to media playback only during the Ready beeps and restores the previous session type on I’m coming or Collected.
+- [ ] Verify the audible QR pickup flow in Safari on a physical iPhone with the Silent switch on, including returning to the ticket after switching apps.
 - [ ] Verify the repeating beeps and supported vibration on physical phones.
 
 ## Later phases

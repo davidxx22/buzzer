@@ -256,7 +256,7 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   const [outgoingTicket, setOutgoingTicket] = useState<{ status: "waiting" | "ready"; items: OrderItem[] } | null>(null);
   const [onMyWay, setOnMyWay] = useState(false);
   const liveStatus = connection === "live" ? order.status : null;
-  const { permission, enableAlert } = usePickupBuzz(liveStatus, Boolean(scanId), onMyWay);
+  const { permission, enableAlert, canPlayInSilentMode } = usePickupBuzz(liveStatus, Boolean(scanId), onMyWay);
   const previousTicket = useRef({ status: liveStatus, items: order.items });
 
   useLayoutEffect(() => {
@@ -316,6 +316,9 @@ function TicketDetails({ order, connection, liveId, scanId }: {
   let waitingMessage = scanId ? waitingInstruction : "This ticket will update when your order is ready.";
   if (permission === "enabled") waitingMessage = "We’ll buzz when your order is ready.";
   if (permission === "unavailable") waitingMessage = "Your browser couldn’t enable the alert. This ticket will still update.";
+  if (scanId && canPlayInSilentMode && permission !== "unavailable") {
+    waitingMessage = "The pickup alert uses media volume and can play in Silent mode.";
+  }
 
   const alertButton = (
     <TicketAction confirmation={permission === "enabled" ? "Alert enabled" : undefined}>
