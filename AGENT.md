@@ -11,6 +11,7 @@ Buzzer is a restaurant queue and order pickup demo. Use fictional orders. The Ve
 - `scripts/shared-demo.mjs` serves the static export and persists fictional orders on one Wi-Fi demo host.
 - `api/ticket-status.mjs` publishes and reads temporary ticket statuses for the hosted demo.
 - `pickup-push.mjs` sends a single Apple Web Push notification per order. Store subscriptions temporarily and keep the private VAPID key server-side. The pickup worker handles notification display and opens the matching ticket.
+- Keep the QR flow in the browser. Offer the optional Web Push controls only in an already installed iPhone Home Screen app.
 
 ## Queue behavior
 

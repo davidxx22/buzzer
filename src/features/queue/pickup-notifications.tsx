@@ -46,7 +46,7 @@ export function OpenPickupLink() {
   );
 }
 
-type Setup = "hidden" | "install" | "unavailable" | { registration: ServiceWorkerRegistration; publicKey: string };
+type Setup = "hidden" | "unavailable" | { registration: ServiceWorkerRegistration; publicKey: string };
 
 export function PickupNotifications({ orderId, liveId, scanId }: { orderId: string; liveId: string; scanId: string }) {
   const [setup, setSetup] = useState<Setup>("hidden");
@@ -55,16 +55,12 @@ export function PickupNotifications({ orderId, liveId, scanId }: { orderId: stri
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    if (!window.isSecureContext || !navigator.userAgent.includes("iPhone")) return;
+    if (!window.isSecureContext || !navigator.userAgent.includes("iPhone") || !isHomeScreenApp()) return;
     let active = true;
 
     async function prepare() {
       const publicKey = await readPickupPushKey();
       if (!active || !publicKey) return;
-      if (!isHomeScreenApp()) {
-        setSetup("install");
-        return;
-      }
       if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
         setSetup("unavailable");
         return;
@@ -103,25 +99,10 @@ export function PickupNotifications({ orderId, liveId, scanId }: { orderId: stri
     }
   }
 
-  async function copyTicket() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setMessage("Pickup link copied.");
-    } catch {
-      setMessage("You can copy the pickup link from your browser’s address bar.");
-    }
-  }
-
   if (setup === "hidden") return null;
   return (
     <div className="px-6 pb-3 text-center text-sm leading-relaxed sm:px-8">
-      {setup === "install" ? (
-        <details>
-          <summary className="min-h-11 content-center cursor-pointer font-medium">Get iPhone pickup notifications</summary>
-          <p>Copy this link. In Safari, tap Share → Add to Home Screen. Open Buzzer from your Home Screen, then paste the link to enable notifications.</p>
-          <button type="button" className="min-h-11 cursor-pointer underline" onClick={() => void copyTicket()}>Copy pickup link</button>
-        </details>
-      ) : setup === "unavailable" ? (
+      {setup === "unavailable" ? (
         <p>Pickup notifications are unavailable. You can keep this ticket open for the buzzer.</p>
       ) : enabled ? (
         <p role="status">Pickup notifications enabled for this order.</p>

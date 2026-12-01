@@ -74,7 +74,9 @@
 - [x] Verify with a simulated iPhone audio session that audio switches to media playback only during the Ready beeps and restores the previous session type on I’m coming or Collected.
 - [ ] Verify the audible QR pickup flow in Safari on a physical iPhone with the Silent switch on, including returning to the ticket after switching apps.
 - [x] Verify the hosted Web Push demo flow with simulated Apple delivery, from Home Screen ticket entry and notification opt-in through Notify, Collected, and notification click routing.
-- [ ] Configure VAPID keys on Vercel and verify Web Push and Silent-mode vibration on a physical iPhone.
+- [x] Verify a regular iPhone browser QR ticket skips the Home Screen prompt and automatically shows Ready and Collected.
+- [x] Configure VAPID keys on Vercel and verify the production endpoint exposes the public key.
+- [ ] Verify Web Push and Silent-mode vibration in the Home Screen app on a physical iPhone.
 - [ ] Verify the repeating beeps and supported vibration on physical phones.
 
 ## Later phases
